@@ -315,6 +315,29 @@ test.describe("Add a limit", () => {
 		await expect(page.getByText("No policy yet")).toBeVisible();
 	});
 
+	test("opened from the dashboard it picks the target first, and Back returns to the pick", async ({
+		page,
+	}) => {
+		await mockLimitApi(page);
+		await page.route("**/api/teams", (route) =>
+			route.fulfill({ json: { items: [team], total: 1 } }),
+		);
+		await page.goto("/limits/add?pick=true");
+		await expect(page.getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", /\/$/);
+		await page.getByRole("button", { name: "Next" }).click();
+		await expect(page.getByText("Pick a team.")).toBeVisible();
+
+		await page.getByRole("combobox", { name: "Which team" }).click();
+		await page.getByRole("option", { name: "Platform" }).click();
+		await page.getByRole("button", { name: "Next" }).click();
+		await expect(page).toHaveURL(/pick=true&targetKind=team&id=team-1/);
+		await expect(page.getByText("No policy yet")).toBeVisible();
+
+		await page.getByRole("button", { name: "Back" }).click();
+		await expect(page).toHaveURL(/pick=true&targetKind=team$/);
+		await expect(page.getByRole("combobox", { name: "Which team" })).toBeVisible();
+	});
+
 	test("an unknown target is not found", async ({ page }) => {
 		await mockLimitApi(page);
 		await page.goto("/limits/add?targetKind=team&id=nope");

@@ -15,6 +15,11 @@ import { StepForm } from "@/shared/StepForm";
 import type { ShortcutTargetKind } from "@/shortcuts/registry";
 import { ShortcutHeader } from "@/shortcuts/ShortcutHeader";
 import { useOpenTarget } from "@/shortcuts/TargetLink";
+import {
+	TARGET_STEP,
+	type TargetPicking,
+	TargetStep,
+} from "@/shortcuts/TargetStep";
 
 const STEP_LABELS: Record<LimitFormStep, string> = {
 	limit: "Limit",
@@ -35,7 +40,13 @@ function NoFormNotice({ children }: { children: ReactNode }) {
 	);
 }
 
-function LimitForm({ start }: { start: LimitStart }) {
+function LimitForm({
+	start,
+	picking,
+}: {
+	start: LimitStart;
+	picking: TargetPicking | undefined;
+}) {
 	const limit = useAddLimitForm(start);
 	const openTarget = useOpenTarget();
 	const { step, target } = limit;
@@ -51,7 +62,17 @@ function LimitForm({ start }: { start: LimitStart }) {
 			finishDisabled={limit.finishDisabled}
 			runTitle="Adding the limit"
 			result={limit.added && <LimitAdded added={limit.added} />}
-			onCancel={() => openTarget(target.kind, target.name)}
+			onCancel={
+				picking ? picking.cancel : () => openTarget(target.kind, target.name)
+			}
+			{...(picking
+				? {
+						lead: {
+							...TARGET_STEP,
+							onBack: () => picking.repick(target.kind),
+						},
+					}
+				: {})}
 		>
 			{step === "limit" && <LimitStep limit={limit} />}
 			{step === "review" && <ReviewStep limit={limit} />}
@@ -60,7 +81,13 @@ function LimitForm({ start }: { start: LimitStart }) {
 }
 
 /** What stands in the form's place for each state of its target. */
-function LimitBody({ state }: { state: ReturnType<typeof useLimitTarget> }) {
+function LimitBody({
+	state,
+	picking,
+}: {
+	state: ReturnType<typeof useLimitTarget>;
+	picking: TargetPicking | undefined;
+}) {
 	switch (state.status) {
 		case "loading":
 			return <PageLoader />;
@@ -88,17 +115,24 @@ function LimitBody({ state }: { state: ReturnType<typeof useLimitTarget> }) {
 				</NoFormNotice>
 			);
 		case "ready":
-			return <LimitForm key={state.target.id} start={state} />;
+			return (
+				<LimitForm key={state.target.id} start={state} picking={picking} />
+			);
 	}
 }
 
+const DESCRIPTION =
+	"Put a spend cap or a rate limit on a team, project or agent.";
+
 /** Add a limit to the team, project or service account `kind` and `id` name. */
-export function AddLimit({
+function AddLimitFor({
 	kind,
 	id,
+	picking,
 }: {
-	kind: ShortcutTargetKind | undefined;
+	kind: ShortcutTargetKind;
 	id: string;
+	picking: TargetPicking | undefined;
 }) {
 	const state = useLimitTarget(kind, id);
 	const target =
@@ -108,13 +142,48 @@ export function AddLimit({
 	return (
 		<div>
 			<ShortcutHeader
-				kind={kind}
+				kind={picking ? undefined : kind}
 				name={target?.name}
-				back={target?.label ?? "Back"}
+				back={picking ? "Dashboard" : (target?.label ?? "Back")}
 				title="Add a limit"
-				description="Put a spend cap or a rate limit on a team, project or agent."
+				description={DESCRIPTION}
 			/>
-			<LimitBody state={state} />
+			<LimitBody state={state} picking={picking} />
+		</div>
+	);
+}
+
+/** Add a limit to a target, or the step that picks one first. */
+export function AddLimit({
+	kind,
+	id,
+	picking,
+}: {
+	kind: ShortcutTargetKind | undefined;
+	id: string | undefined;
+	picking: TargetPicking | undefined;
+}) {
+	if (kind && id) return <AddLimitFor kind={kind} id={id} picking={picking} />;
+	return (
+		<div>
+			<ShortcutHeader
+				kind={undefined}
+				back="Dashboard"
+				title="Add a limit"
+				description={DESCRIPTION}
+			/>
+			{picking ? (
+				<TargetStep
+					steps={STEPS}
+					initialKind={kind}
+					onPick={picking.pick}
+					onCancel={picking.cancel}
+				/>
+			) : (
+				<NoFormNotice>
+					<p>Not found: there is no such team, project or agent to limit.</p>
+				</NoFormNotice>
+			)}
 		</div>
 	);
 }

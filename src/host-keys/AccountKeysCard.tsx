@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { KeyRound } from "lucide-react";
 import { UpstreamKeyList } from "@/accounts/UpstreamKeyList";
 import { buttonVariants } from "@/components/ui/button";
-import type { KeyHealthTone } from "@/host-keys/keyHealth";
+import { KEY_HEALTH_TONE_CLASS } from "@/host-keys/keyHealth";
 import { SecretRotateDialog } from "@/host-keys/SecretRotateDialog";
 import {
 	type AccountKeyRow,
@@ -14,13 +14,6 @@ import { DeleteConfirm } from "@/shared/DeleteConfirm";
 import { DetailCard } from "@/shared/DetailCard";
 import { LastUsed } from "@/shared/LastUsed";
 import { type MenuAction, RowMenu } from "@/shared/RowMenu";
-
-const HEALTH_TONE_CLASS: Record<KeyHealthTone, string> = {
-	ok: "text-success",
-	warn: "text-warning",
-	alert: "text-destructive",
-	muted: "text-muted-foreground",
-};
 
 /** A provider account's keys; a shared account shows its real account's, read-only. */
 export function AccountKeysCard({ accountName }: { accountName: string }) {
@@ -107,7 +100,7 @@ function OwnAccountKeysCard({ accountName }: { accountName: string }) {
 							className="w-16 text-right text-[11px]"
 						/>
 						<span
-							className={`w-20 text-right text-[11px] ${HEALTH_TONE_CLASS[row.health.tone]}`}
+							className={`w-20 text-right text-[11px] ${KEY_HEALTH_TONE_CLASS[row.health.tone]}`}
 							title={row.health.detail}
 						>
 							{row.health.label}

@@ -4,27 +4,25 @@ import { useUsageOverviewWithDeltas } from "@/api/hooks/usage";
 import { useWorkContext } from "@/hooks/useWorkContext";
 import { AGENT_LABEL_SELECTOR } from "@/lib/agentLabel";
 import type { ServiceAccountOwner } from "@/lib/serviceAccountScope";
-import { fmtCompact, fmtMoneyCompact } from "@/usage/format";
 import { agentRows, workspaceAgents } from "./agentRows";
+import { BLOCK_ROWS } from "./blockRows";
+import { spendText } from "./spendRank";
 import { useDashboardWindow } from "./useDashboardWindow";
 
-const LIMIT = 6;
 const AGENTS = { label: [AGENT_LABEL_SELECTOR] };
 
-export interface AgentPanelRow {
+export interface AgentBlockRow {
 	id: string;
 	name: string;
 	label: string;
 	owner?: ServiceAccountOwner;
 	enabled: boolean;
-	lastRequestAt?: string;
-	requests: string;
 	spend: string;
 }
 
-/** The workspace's agents with the period's usage, top spenders first. */
-export function useAgentsPanel(): {
-	rows: AgentPanelRow[];
+/** The workspace's agents with the period's spend, top spenders first. */
+export function useAgentsBlock(): {
+	rows: AgentBlockRow[];
 	more: number;
 	period: string;
 } {
@@ -42,20 +40,15 @@ export function useAgentsPanel(): {
 		groups,
 	);
 	return {
-		rows: rows.slice(0, LIMIT).map((r) => ({
+		rows: rows.slice(0, BLOCK_ROWS).map((r) => ({
 			id: r.id,
 			name: r.name,
 			label: r.label,
-			owner: r.owner,
+			...(r.owner ? { owner: r.owner } : {}),
 			enabled: r.enabled,
-			lastRequestAt: r.usage?.lastSeen || undefined,
-			requests: r.usage ? fmtCompact(r.usage.requests) : "—",
-			spend:
-				r.usage?.cost.usd != null
-					? fmtMoneyCompact(r.usage.cost.usd, "USD")
-					: "—",
+			spend: spendText(r.usage),
 		})),
-		more: Math.max(rows.length - LIMIT, 0),
+		more: Math.max(rows.length - BLOCK_ROWS, 0),
 		period,
 	};
 }
