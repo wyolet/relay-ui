@@ -1,6 +1,6 @@
 import type { components } from "@/api/types.gen";
 
-type MetadataLike = Pick<
+export type MetadataLike = Pick<
 	components["schemas"]["Metadata"],
 	"name" | "displayName"
 >;
