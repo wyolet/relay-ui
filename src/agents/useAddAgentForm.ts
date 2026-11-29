@@ -62,8 +62,8 @@ export interface AddAgentValues {
 	poolIds: string[];
 	models: string[];
 	policyId: string;
-	/** "" names the key after the agent. */
-	keyName: string;
+	/** Undefined until typed: the key is named after the agent. */
+	keyName?: string;
 	expiresAt: string;
 	passthroughAllowed: boolean;
 	payloadLoggingEnabled: boolean;
@@ -124,7 +124,7 @@ const schema = z
 		accountIds: z.array(z.string()),
 		models: z.array(z.string()),
 		policyId: z.string(),
-		keyName: z.string().trim().max(120, "The key name is too long."),
+		keyName: z.string().trim().max(120, "The key name is too long.").optional(),
 	})
 	.superRefine((v, ctx) => {
 		const missing = (path: CheckedField, message: string) =>
@@ -179,7 +179,7 @@ function keySettings(
 	agentName: string,
 ): AgentSettings["key"] {
 	return {
-		displayName: v.keyName.trim() || `${agentName} key`,
+		displayName: v.keyName?.trim() || `${agentName} key`,
 		expiresAt: v.expiresAt,
 		passthroughAllowed: v.passthroughAllowed,
 		payloadLoggingEnabled: v.payloadLoggingEnabled,
@@ -215,7 +215,6 @@ export function useAddAgentForm(start?: Partial<AddAgentValues>) {
 		poolIds: [],
 		models: [],
 		policyId: "",
-		keyName: "",
 		expiresAt: "",
 		passthroughAllowed: false,
 		payloadLoggingEnabled: false,
@@ -295,6 +294,7 @@ export function useAddAgentForm(start?: Partial<AddAgentValues>) {
 	);
 
 	const displayName = values.displayName.trim();
+	const keyNameDefault = displayName ? `${displayName} key` : "Agent key";
 	const suffix = useRef(randomSuffix());
 	const slug = displayName
 		? `${slugify(displayName) || "agent"}-${suffix.current}`
@@ -460,7 +460,8 @@ export function useAddAgentForm(start?: Partial<AddAgentValues>) {
 		policyOptions,
 		slugPreview: slug,
 		snippetModels: snippetModels(values.models, reach),
-		keyNamePlaceholder: displayName ? `${displayName} key` : "Agent key",
+		keyName: values.keyName ?? keyNameDefault,
+		keyNameDefault,
 		oneRequest,
 		planned,
 		setKeyAnswers,
