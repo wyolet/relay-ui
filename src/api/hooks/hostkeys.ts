@@ -218,3 +218,18 @@ export function useDetectHostKeyAccount() {
 		},
 	});
 }
+
+/** The rows pointing at a credential, each with whether a delete refuses for it. */
+export function hostKeyReferencesQueryOptions(id: string) {
+	return queryOptions({
+		queryKey: ["host-keys", "references", id] as const,
+		queryFn: async () =>
+			unwrap(
+				await apiClient.GET("/host-keys/by-id/{id}/references", {
+					params: { path: { id } },
+				}),
+			),
+		enabled: id.length > 0,
+		staleTime: 10_000,
+	});
+}

@@ -1,6 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Plus, Wallet } from "lucide-react";
-import { useDeleteBudget } from "@/api/hooks/budgets";
+import {
+	budgetReferencesQueryOptions,
+	useDeleteBudget,
+} from "@/api/hooks/budgets";
 import { BUDGET_MIN_W, BudgetColumns, BudgetRow } from "@/budgets/BudgetRow";
 import { useBudgetRows } from "@/budgets/useBudgetRows";
 import { FilterBar } from "@/filters/FilterBar";
@@ -25,7 +28,10 @@ const BUDGET_FILTERS = [
 
 export function BudgetsTable() {
 	const { rows, total, q, setQ, owner } = useBudgetRows();
-	const del = useConfirmedDelete(useDeleteBudget(), { noun: "budget" });
+	const del = useConfirmedDelete(useDeleteBudget(), {
+		references: budgetReferencesQueryOptions,
+		noun: "budget",
+	});
 
 	return (
 		<div>
@@ -83,6 +89,8 @@ export function BudgetsTable() {
 					onCancel={del.cancel}
 					isPending={del.isPending}
 					error={del.error}
+					blocking={del.blocking}
+					checking={del.checking}
 				/>
 			)}
 		</div>

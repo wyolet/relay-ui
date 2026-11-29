@@ -34,6 +34,8 @@ export function HostKeyDetailView({ name }: { name: string }) {
 		rotating,
 		isDeletingPending,
 		deleteError,
+		deleteBlocking,
+		deleteChecking,
 		attemptDelete,
 		confirmDelete,
 		cancelDelete,
@@ -188,6 +190,8 @@ export function HostKeyDetailView({ name }: { name: string }) {
 						onCancel={cancelDelete}
 						isPending={isDeletingPending}
 						error={deleteError}
+						blocking={deleteBlocking}
+						checking={deleteChecking}
 					/>
 				)}
 			</div>

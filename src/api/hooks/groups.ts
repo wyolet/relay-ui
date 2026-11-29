@@ -127,3 +127,18 @@ export function useDeleteGroup() {
 		},
 	});
 }
+
+/** The rows pointing at a group, each with whether a delete refuses for it. */
+export function groupReferencesQueryOptions(id: string) {
+	return queryOptions({
+		queryKey: ["groups", "references", id] as const,
+		queryFn: async () =>
+			unwrap(
+				await apiClient.GET("/groups/by-id/{id}/references", {
+					params: { path: { id } },
+				}),
+			),
+		enabled: id.length > 0,
+		staleTime: 10_000,
+	});
+}

@@ -10,6 +10,8 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { DeleteBlockers } from "@/shared/DeleteBlockers";
+import { blockerKinds, type ReferringKind } from "@/shared/referringKinds";
+import { Spinner } from "@/shared/Spinner";
 import { TypedConfirmField } from "@/shared/TypedConfirmField";
 
 interface DeleteConfirmProps {
@@ -21,6 +23,10 @@ interface DeleteConfirmProps {
 	error?: unknown;
 	/** Extra warning shown above the typed-confirm field. */
 	description?: string;
+	/** What the delete refuses for, from a check before it; the name is asked only once nothing does. */
+	blocking?: readonly ReferringKind[];
+	/** The check before the delete is still out. */
+	checking?: boolean;
 }
 
 export function DeleteConfirm({
@@ -30,6 +36,8 @@ export function DeleteConfirm({
 	isPending = false,
 	error,
 	description,
+	blocking = [],
+	checking = false,
 }: DeleteConfirmProps) {
 	const [typed, setTyped] = useState("");
 
@@ -39,7 +47,13 @@ export function DeleteConfirm({
 	}, [resourceName]);
 
 	const matches = typed === resourceName;
-	const blockers = isResourceInUse(error) ? error.blockers : [];
+	const kinds =
+		blocking.length > 0
+			? blocking
+			: isResourceInUse(error)
+				? blockerKinds(error.blockers)
+				: [];
+	const askName = !checking && kinds.length === 0;
 
 	return (
 		<Dialog open onOpenChange={(next) => !next && !isPending && onCancel()}>
@@ -47,21 +61,40 @@ export function DeleteConfirm({
 				<DialogHeader>
 					<DialogTitle>Delete "{resourceName}"?</DialogTitle>
 					<DialogDescription>
-						This action cannot be undone. Type{" "}
-						<code className="font-mono text-foreground/80">{resourceName}</code>{" "}
-						to confirm.
+						{askName ? (
+							<>
+								This action cannot be undone. Type{" "}
+								<code className="font-mono text-foreground/80">
+									{resourceName}
+								</code>{" "}
+								to confirm.
+							</>
+						) : (
+							"This action cannot be undone."
+						)}
 					</DialogDescription>
 				</DialogHeader>
 				{description && (
 					<p className="text-sm text-muted-foreground">{description}</p>
 				)}
-				<TypedConfirmField
-					expected={resourceName}
-					value={typed}
-					onChange={setTyped}
-					label="Resource name"
-				/>
-				{blockers.length > 0 && <DeleteBlockers groups={blockers} />}
+				{checking ? (
+					<div
+						role="status"
+						className="flex items-center gap-2 py-2 text-meta text-ink-2"
+					>
+						<Spinner />
+						Checking what uses it
+					</div>
+				) : kinds.length > 0 ? (
+					<DeleteBlockers kinds={kinds} live={blocking.length > 0} />
+				) : (
+					<TypedConfirmField
+						expected={resourceName}
+						value={typed}
+						onChange={setTyped}
+						label="Resource name"
+					/>
+				)}
 				<DialogFooter>
 					<Button
 						type="button"
@@ -75,7 +108,7 @@ export function DeleteConfirm({
 						type="button"
 						variant="destructive"
 						onClick={onConfirm}
-						disabled={!matches || isPending}
+						disabled={!askName || !matches || isPending}
 					>
 						{isPending ? "Deleting…" : "Delete"}
 					</Button>

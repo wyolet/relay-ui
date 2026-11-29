@@ -2,6 +2,7 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Plus, Users } from "lucide-react";
 import {
 	type GroupsListParams,
+	groupReferencesQueryOptions,
 	useDeleteGroup,
 	useGroupsList,
 } from "@/api/hooks/groups";
@@ -60,7 +61,10 @@ export function GroupsTable() {
 	const live = useSearch({ from: "/_authenticated/users/" });
 	const { search, isStale } = useDeferredSearch(live);
 	const { data } = useGroupsList(toGroupsParams(search));
-	const del = useConfirmedDelete(useDeleteGroup(), { noun: "group" });
+	const del = useConfirmedDelete(useDeleteGroup(), {
+		references: groupReferencesQueryOptions,
+		noun: "group",
+	});
 	const { setEnabled } = useToggleGroupEnabled();
 
 	const items = data.items ?? [];
@@ -209,6 +213,8 @@ export function GroupsTable() {
 					onCancel={del.cancel}
 					isPending={del.isPending}
 					error={del.error}
+					blocking={del.blocking}
+					checking={del.checking}
 				/>
 			)}
 		</div>

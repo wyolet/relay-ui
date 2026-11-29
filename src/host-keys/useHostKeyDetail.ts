@@ -158,6 +158,8 @@ export function useHostKeyDetail({ name, onDeleted }: UseHostKeyDetailOptions) {
 		rotating,
 		isDeletingPending: del.isPending,
 		deleteError: del.error,
+		deleteBlocking: del.blocking,
+		deleteChecking: del.checking,
 		attemptDelete,
 		confirmDelete: del.confirm,
 		cancelDelete: del.cancel,

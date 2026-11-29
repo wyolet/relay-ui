@@ -9,6 +9,7 @@ import { useAccountEffectiveLimits } from "@/accounts/useEffectiveLimits";
 import { useHolderResolver } from "@/accounts/useHolderResolver";
 import {
 	accountDetailQueryOptions,
+	accountReferencesQueryOptions,
 	useAccount,
 	useDeleteAccount,
 } from "@/api/hooks/accounts";
@@ -32,6 +33,7 @@ export function useAccountDetail({
 	const limits = useAccountEffectiveLimits(name, account.spec.kind);
 	const toHolder = useHolderResolver();
 	const del = useConfirmedDelete(useDeleteAccount(), {
+		references: accountReferencesQueryOptions,
 		noun: "account",
 		onDeleted,
 	});

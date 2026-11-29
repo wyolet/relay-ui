@@ -2,6 +2,7 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Bot, Plus } from "lucide-react";
 import {
 	type ServiceAccountsListParams,
+	serviceAccountReferencesQueryOptions,
 	useDeleteServiceAccount,
 	useServiceAccountsList,
 } from "@/api/hooks/serviceAccounts";
@@ -70,6 +71,7 @@ export function ServiceAccountsTable() {
 	const { search, isStale } = useDeferredSearch(live);
 	const { data } = useServiceAccountsList(toServiceAccountsParams(search));
 	const del = useConfirmedDelete(useDeleteServiceAccount(), {
+		references: serviceAccountReferencesQueryOptions,
 		noun: "service account",
 	});
 
@@ -161,6 +163,8 @@ export function ServiceAccountsTable() {
 					onCancel={del.cancel}
 					isPending={del.isPending}
 					error={del.error}
+					blocking={del.blocking}
+					checking={del.checking}
 				/>
 			)}
 		</div>

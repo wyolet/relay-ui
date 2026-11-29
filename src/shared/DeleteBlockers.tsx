@@ -1,16 +1,20 @@
-import type { BlockerGroup } from "@/api/types/errors";
 import { AlertBanner } from "@/shared/AlertBanner";
 import { joinList } from "@/shared/deleteOutcome";
 import { ReferringRows } from "@/shared/ReferringRows";
-import { blockerKinds, kindCount } from "@/shared/referringKinds";
+import { kindCount, type ReferringKind } from "@/shared/referringKinds";
 
-/** The rows that refused a delete, by kind, each once with how it points at the target. Rows open in a new tab, so the dialog stays. */
+/**
+ * The rows a delete refuses for, by kind, each once with how it points at the
+ * target. Rows open in a new tab, so the dialog stays.
+ */
 export function DeleteBlockers({
-	groups,
+	kinds,
+	live = false,
 }: {
-	groups: readonly BlockerGroup[];
+	kinds: readonly ReferringKind[];
+	/** The list is read again when the tab regains focus. */
+	live?: boolean;
 }) {
-	const kinds = blockerKinds(groups);
 	return (
 		<AlertBanner
 			severity="error"
@@ -31,8 +35,14 @@ export function DeleteBlockers({
 				</div>
 			}
 		>
-			{joinList(kinds.map(kindCount))} still point at it. Delete or move them
-			first, then delete again.
+			{joinList(kinds.map(kindCount))} still{" "}
+			{kinds.reduce((n, k) => n + k.rows.length + k.hidden, 0) === 1
+				? "points"
+				: "point"}{" "}
+			at it. Delete or move them first,{" "}
+			{live
+				? "and the list updates when you come back to this tab."
+				: "then delete again."}
 		</AlertBanner>
 	);
 }

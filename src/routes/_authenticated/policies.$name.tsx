@@ -13,6 +13,7 @@ import {
 	policyHostsQueryOptions,
 	policyModelsQueryOptions,
 	policyRateLimitsQueryOptions,
+	policyReferencesQueryOptions,
 	useDeletePolicy,
 	usePolicy,
 	useUpdatePolicy,
@@ -70,6 +71,7 @@ function PolicyDetailInner() {
 	const navigate = useNavigate({ from: "/policies/$name" });
 	const { data: policy } = usePolicy(name);
 	const del = useConfirmedDelete(useDeletePolicy(), {
+		references: policyReferencesQueryOptions,
 		noun: "policy",
 		onDeleted: () =>
 			void navigate({ to: "/policies", search: { tab: "policies" } }),
@@ -116,6 +118,8 @@ function PolicyDetailInner() {
 					onCancel={del.cancel}
 					isPending={del.isPending}
 					error={del.error}
+					blocking={del.blocking}
+					checking={del.checking}
 				/>
 			)}
 		</>

@@ -1,5 +1,5 @@
-import type { RateCell } from "@/lib/pricingMatrix";
 import { fmtTokens } from "@/lib/format";
+import type { RateCell } from "@/lib/pricingMatrix";
 import {
 	groupByMeter,
 	type MeterGroup,

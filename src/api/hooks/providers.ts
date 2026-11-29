@@ -94,3 +94,18 @@ export function useDeleteProvider() {
 		},
 	});
 }
+
+/** The rows pointing at a provider, each with whether a delete refuses for it. */
+export function providerReferencesQueryOptions(id: string) {
+	return queryOptions({
+		queryKey: ["providers", "references", id] as const,
+		queryFn: async () =>
+			unwrap(
+				await apiClient.GET("/providers/by-id/{id}/references", {
+					params: { path: { id } },
+				}),
+			),
+		enabled: id.length > 0,
+		staleTime: 10_000,
+	});
+}

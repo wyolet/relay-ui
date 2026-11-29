@@ -2,6 +2,7 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Boxes, Plus } from "lucide-react";
 import {
 	type ProjectsListParams,
+	projectReferencesQueryOptions,
 	useDeleteProject,
 	useProjectsList,
 } from "@/api/hooks/projects";
@@ -64,7 +65,10 @@ export function ProjectsTable() {
 	const { search, isStale } = useDeferredSearch(live);
 	const { data } = useProjectsList(toProjectsParams(search));
 	const { data: teamsData } = useTeams();
-	const del = useConfirmedDelete(useDeleteProject(), { noun: "project" });
+	const del = useConfirmedDelete(useDeleteProject(), {
+		references: projectReferencesQueryOptions,
+		noun: "project",
+	});
 	const { setEnabled } = useToggleProjectEnabled();
 
 	const teams = new Map<string, { name: string; label: string }>();
@@ -232,6 +236,8 @@ export function ProjectsTable() {
 					onCancel={del.cancel}
 					isPending={del.isPending}
 					error={del.error}
+					blocking={del.blocking}
+					checking={del.checking}
 				/>
 			)}
 		</div>

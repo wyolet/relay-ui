@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import {
 	blockerKinds,
+	blockingKinds,
 	kindCount,
 	referenceKinds,
 	referenceReason,
@@ -55,10 +56,43 @@ describe("blockerKinds", () => {
 describe("referenceKinds", () => {
 	it("names an unknown field plainly and a single row in the singular", () => {
 		const [kind] = referenceKinds([
-			{ kind: "pool", id: "p1", name: "main", via: "spec.somethingNew" },
+			{
+				kind: "pool",
+				id: "p1",
+				name: "main",
+				via: "spec.somethingNew",
+				blocks: false,
+				detachable: false,
+			},
 		]);
 		expect(kind?.rows[0]?.reasons).toEqual(["points at it"]);
 		expect(kind && kindCount(kind)).toBe("1 pool");
 		expect(referenceReason("spec.poolIds")).toBe("draws on it");
+	});
+});
+
+describe("blockingKinds", () => {
+	it("keeps only the rows a delete refuses for", () => {
+		const kinds = blockingKinds([
+			{
+				kind: "policy",
+				id: "p1",
+				name: "a",
+				via: "spec.poolIds",
+				blocks: false,
+				detachable: false,
+			},
+			{
+				kind: "host-binding",
+				id: "b1",
+				name: "b",
+				via: "spec.pricingId",
+				blocks: true,
+				detachable: true,
+			},
+		]);
+		expect(kinds.map((k) => [k.kind, k.rows.map((r) => r.detachable)])).toEqual(
+			[["host-binding", [true]]],
+		);
 	});
 });

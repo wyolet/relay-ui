@@ -1,4 +1,7 @@
-import { useDeleteHostKey } from "@/api/hooks/hostkeys";
+import {
+	hostKeyReferencesQueryOptions,
+	useDeleteHostKey,
+} from "@/api/hooks/hostkeys";
 import type { HostKey } from "@/api/types/hostkey";
 import { displayLabel } from "@/lib/displayLabel";
 import { toast } from "@/shared/Toast";
@@ -7,6 +10,7 @@ import { useConfirmedDelete } from "@/shared/useConfirmedDelete";
 /** The typed-confirm credential delete, refused up front while a policy reaches the key. */
 export function useHostKeyDelete({ onDeleted }: { onDeleted?: () => void }) {
 	const del = useConfirmedDelete(useDeleteHostKey(), {
+		references: hostKeyReferencesQueryOptions,
 		noun: "credential",
 		onDeleted,
 	});
