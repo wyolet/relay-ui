@@ -6,6 +6,7 @@ import {
 	useSuspenseQuery,
 } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
+import { myContextsQueryOptions } from "@/api/hooks/contexts";
 import type { DetachedLinks } from "@/api/types/errors";
 import type { Project, ProjectList } from "@/api/types/project";
 import type { operations } from "@/api/types.gen";
@@ -70,7 +71,7 @@ export function projectReferencesQueryOptions(id: string) {
 	});
 }
 
-/** A project owns service accounts, and their keys hang off those; it also has an account. */
+/** A project owns service accounts, and their keys hang off those; it also has an account and a place in the workspace switcher. */
 function invalidateProjectDependents(
 	queryClient: ReturnType<typeof useQueryClient>,
 ): void {
@@ -79,6 +80,7 @@ function invalidateProjectDependents(
 		["service-accounts"],
 		["keys"],
 		["accounts"],
+		myContextsQueryOptions.queryKey,
 	]) {
 		void queryClient.invalidateQueries({ queryKey: key });
 	}
