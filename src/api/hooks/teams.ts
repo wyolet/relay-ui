@@ -5,6 +5,7 @@ import {
 	useSuspenseQuery,
 } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
+import { myContextsQueryOptions } from "@/api/hooks/contexts";
 import type { DetachedLinks } from "@/api/types/errors";
 import type { Team, TeamList } from "@/api/types/team";
 import type { operations } from "@/api/types.gen";
@@ -69,11 +70,16 @@ export function teamReferencesQueryOptions(id: string) {
 	});
 }
 
-/** A team owns projects, and every project-owned row hangs off those; it also has an account. */
+/** A team owns projects, and every project-owned row hangs off those; it also has an account and a place in the workspace switcher. */
 function invalidateTeamDependents(
 	queryClient: ReturnType<typeof useQueryClient>,
 ): void {
-	for (const key of [["teams"], ["projects"], ["accounts"]]) {
+	for (const key of [
+		["teams"],
+		["projects"],
+		["accounts"],
+		myContextsQueryOptions.queryKey,
+	]) {
 		void queryClient.invalidateQueries({ queryKey: key });
 	}
 }
