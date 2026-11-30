@@ -1,11 +1,11 @@
 import type { AccessTarget } from "@/access/accessTarget";
 import type { useSetAccessForm } from "@/access/useSetAccessForm";
+import { PolicyLine } from "@/account-policy/PolicyLine";
 import {
 	AccessFields,
 	type AccessFieldsText,
 	KeylessPoolList,
 } from "@/agents/AccessFields";
-import { PolicyLine } from "@/policy-bindings/PolicyLine";
 import { ToggleSwitch } from "@/shared/ToggleSwitch";
 
 type SetAccessForm = ReturnType<typeof useSetAccessForm>;
@@ -28,11 +28,6 @@ export function SetAccessStep({ access }: { access: SetAccessForm }) {
 		<div className="flex flex-col gap-8">
 			<div className="flex flex-col gap-1.5">
 				<PolicyLine line={access.currentLine} />
-				{access.bindingOffLine && (
-					<p className="text-xs text-muted-foreground">
-						{access.bindingOffLine}
-					</p>
-				)}
 				{access.hiddenPoolsLine && (
 					<p className="text-xs text-muted-foreground">
 						{access.hiddenPoolsLine}

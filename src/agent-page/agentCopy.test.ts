@@ -9,6 +9,16 @@ const own: Policy = {
 	metadata: { id: "pol-own", name: "pol-own", labels: { "agent-id": SA } },
 	spec: { poolIds: ["pool-a", "pool-b"], models: ["anthropic/claude-sonnet"] },
 };
+function lane(policyId?: string): AgentCopySource["account"] {
+	return {
+		metadata: { id: LANE, name: LANE },
+		spec: {
+			kind: "service",
+			holder: { kind: "serviceaccount", id: SA },
+			...(policyId ? { policyId } : {}),
+		},
+	};
+}
 const shared: Policy = {
 	metadata: { id: "pol-shared", name: "pol-shared" },
 	spec: {},
@@ -21,16 +31,7 @@ function source(patch: Partial<AgentCopySource> = {}): AgentCopySource {
 			spec: { projectId: "project-1" },
 		},
 		owner: { ownerKind: "project", teamId: "", projectId: "project-1" },
-		account: {
-			metadata: { id: LANE, name: LANE },
-			spec: { kind: "service", holder: { kind: "serviceaccount", id: SA } },
-		},
-		bindings: [
-			{
-				metadata: { id: "b1", name: "b1" },
-				spec: { policyId: "pol-own", accountIds: [LANE] },
-			},
-		],
+		account: lane("pol-own"),
 		policies: [own, shared],
 		pools: [
 			{
@@ -94,17 +95,8 @@ describe("agentCopyValues", () => {
 		});
 	});
 
-	it("reuses any other bound policy", () => {
-		const values = agentCopyValues(
-			source({
-				bindings: [
-					{
-						metadata: { id: "b2", name: "b2" },
-						spec: { policyId: "pol-shared", accountIds: [LANE, "acct-x"] },
-					},
-				],
-			}),
-		);
+	it("reuses any other policy it names", () => {
+		const values = agentCopyValues(source({ account: lane("pol-shared") }));
 		expect(values).toMatchObject({
 			access: "policy",
 			policyId: "pol-shared",
@@ -113,8 +105,8 @@ describe("agentCopyValues", () => {
 		});
 	});
 
-	it("starts on the defaults when the agent is unbound", () => {
-		expect(agentCopyValues(source({ bindings: [] }))).toMatchObject({
+	it("starts on the defaults when the agent names no policy", () => {
+		expect(agentCopyValues(source({ account: lane() }))).toMatchObject({
 			displayName: "Indexer copy",
 			projectId: "project-1",
 			access: "choose",

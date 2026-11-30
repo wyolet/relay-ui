@@ -129,7 +129,6 @@ function pseudoAnswer(body: PseudoBody, dryRun: boolean, warnings: object[] = []
 			row("service-account", name),
 			row("account", `sa-${name}`),
 			...(madePolicy ? [row("policy", `${name}-policy`)] : []),
-			...(madePolicy || body.spec.policyId ? [row("policy-binding", `${name}-binding`)] : []),
 			row("key", keyName),
 		],
 		serviceAccount: { id: SERVICE_ACCOUNT, name },
@@ -524,7 +523,7 @@ test.describe("Add agent in one request", () => {
 		await expect(page.getByRole("link", { name: "View policy" })).toBeVisible();
 	});
 
-	test("an existing policy: one request binding it", async ({ page }) => {
+	test("an existing policy: one request naming it", async ({ page }) => {
 		const sent = await mockAgentApi(page, { oneRequest: true });
 		await nameAgentInProject(page);
 		await page.getByRole("button", { name: "Use a policy" }).click();

@@ -21,7 +21,6 @@ import { Route as AuthenticatedHostKeysRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedKeysRouteImport } from './routes/_authenticated/keys'
 import { Route as AuthenticatedModelsRouteImport } from './routes/_authenticated/models'
 import { Route as AuthenticatedPoliciesRouteImport } from './routes/_authenticated/policies'
-import { Route as AuthenticatedPolicyBindingsRouteImport } from './routes/_authenticated/policy-bindings'
 import { Route as AuthenticatedPricingRouteImport } from './routes/_authenticated/pricing'
 import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
 import { Route as AuthenticatedRoleBindingsRouteImport } from './routes/_authenticated/role-bindings'
@@ -56,9 +55,6 @@ import { Route as AuthenticatedModelsNewRouteImport } from './routes/_authentica
 import { Route as AuthenticatedPoliciesIndexRouteImport } from './routes/_authenticated/policies.index'
 import { Route as AuthenticatedPoliciesNameRouteImport } from './routes/_authenticated/policies.$name'
 import { Route as AuthenticatedPoliciesNewRouteImport } from './routes/_authenticated/policies.new'
-import { Route as AuthenticatedPolicyBindingsIndexRouteImport } from './routes/_authenticated/policy-bindings.index'
-import { Route as AuthenticatedPolicyBindingsNameRouteImport } from './routes/_authenticated/policy-bindings.$name'
-import { Route as AuthenticatedPolicyBindingsNewRouteImport } from './routes/_authenticated/policy-bindings.new'
 import { Route as AuthenticatedPoolsIndexRouteImport } from './routes/_authenticated/pools.index'
 import { Route as AuthenticatedPoolsNameRouteImport } from './routes/_authenticated/pools.$name'
 import { Route as AuthenticatedPoolsNewRouteImport } from './routes/_authenticated/pools.new'
@@ -105,7 +101,6 @@ import { Route as AuthenticatedPoliciesBudgetsNameRouteImport } from './routes/_
 import { Route as AuthenticatedPoliciesBudgetsNewRouteImport } from './routes/_authenticated/policies.budgets.new'
 import { Route as AuthenticatedPoliciesRateLimitsNameRouteImport } from './routes/_authenticated/policies.rate-limits.$name'
 import { Route as AuthenticatedPoliciesRateLimitsNewRouteImport } from './routes/_authenticated/policies.rate-limits.new'
-import { Route as AuthenticatedPolicyBindingsNameEditRouteImport } from './routes/_authenticated/policy-bindings.$name_.edit'
 import { Route as AuthenticatedPoolsNameEditRouteImport } from './routes/_authenticated/pools.$name_.edit'
 import { Route as AuthenticatedPricingNameEditRouteImport } from './routes/_authenticated/pricing.$name_.edit'
 import { Route as AuthenticatedProjectsNameEditRouteImport } from './routes/_authenticated/projects.$name_.edit'
@@ -175,12 +170,6 @@ const AuthenticatedPoliciesRoute = AuthenticatedPoliciesRouteImport.update({
   path: '/policies',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedPolicyBindingsRoute =
-  AuthenticatedPolicyBindingsRouteImport.update({
-    id: '/policy-bindings',
-    path: '/policy-bindings',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
 const AuthenticatedPricingRoute = AuthenticatedPricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
@@ -366,24 +355,6 @@ const AuthenticatedPoliciesNewRoute =
     id: '/new',
     path: '/new',
     getParentRoute: () => AuthenticatedPoliciesRoute,
-  } as any)
-const AuthenticatedPolicyBindingsIndexRoute =
-  AuthenticatedPolicyBindingsIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => AuthenticatedPolicyBindingsRoute,
-  } as any)
-const AuthenticatedPolicyBindingsNameRoute =
-  AuthenticatedPolicyBindingsNameRouteImport.update({
-    id: '/$name',
-    path: '/$name',
-    getParentRoute: () => AuthenticatedPolicyBindingsRoute,
-  } as any)
-const AuthenticatedPolicyBindingsNewRoute =
-  AuthenticatedPolicyBindingsNewRouteImport.update({
-    id: '/new',
-    path: '/new',
-    getParentRoute: () => AuthenticatedPolicyBindingsRoute,
   } as any)
 const AuthenticatedPoolsIndexRoute = AuthenticatedPoolsIndexRouteImport.update({
   id: '/pools/',
@@ -649,12 +620,6 @@ const AuthenticatedPoliciesRateLimitsNewRoute =
     path: '/rate-limits/new',
     getParentRoute: () => AuthenticatedPoliciesRoute,
   } as any)
-const AuthenticatedPolicyBindingsNameEditRoute =
-  AuthenticatedPolicyBindingsNameEditRouteImport.update({
-    id: '/$name_/edit',
-    path: '/$name/edit',
-    getParentRoute: () => AuthenticatedPolicyBindingsRoute,
-  } as any)
 const AuthenticatedPoolsNameEditRoute =
   AuthenticatedPoolsNameEditRouteImport.update({
     id: '/pools/$name_/edit',
@@ -722,7 +687,6 @@ export interface FileRoutesByFullPath {
   '/keys': typeof AuthenticatedKeysRoute
   '/models': typeof AuthenticatedModelsRouteWithChildren
   '/policies': typeof AuthenticatedPoliciesRouteWithChildren
-  '/policy-bindings': typeof AuthenticatedPolicyBindingsRouteWithChildren
   '/pricing': typeof AuthenticatedPricingRouteWithChildren
   '/projects': typeof AuthenticatedProjectsRouteWithChildren
   '/role-bindings': typeof AuthenticatedRoleBindingsRouteWithChildren
@@ -751,8 +715,6 @@ export interface FileRoutesByFullPath {
   '/models/new': typeof AuthenticatedModelsNewRoute
   '/policies/$name': typeof AuthenticatedPoliciesNameRoute
   '/policies/new': typeof AuthenticatedPoliciesNewRoute
-  '/policy-bindings/$name': typeof AuthenticatedPolicyBindingsNameRoute
-  '/policy-bindings/new': typeof AuthenticatedPolicyBindingsNewRoute
   '/pools/$name': typeof AuthenticatedPoolsNameRoute
   '/pools/new': typeof AuthenticatedPoolsNewRoute
   '/pricing/$name': typeof AuthenticatedPricingNameRoute
@@ -786,7 +748,6 @@ export interface FileRoutesByFullPath {
   '/logs/': typeof AuthenticatedLogsIndexRoute
   '/models/': typeof AuthenticatedModelsIndexRoute
   '/policies/': typeof AuthenticatedPoliciesIndexRoute
-  '/policy-bindings/': typeof AuthenticatedPolicyBindingsIndexRoute
   '/pools/': typeof AuthenticatedPoolsIndexRoute
   '/pricing/': typeof AuthenticatedPricingIndexRoute
   '/projects/': typeof AuthenticatedProjectsIndexRoute
@@ -806,7 +767,6 @@ export interface FileRoutesByFullPath {
   '/policies/budgets/new': typeof AuthenticatedPoliciesBudgetsNewRoute
   '/policies/rate-limits/$name': typeof AuthenticatedPoliciesRateLimitsNameRoute
   '/policies/rate-limits/new': typeof AuthenticatedPoliciesRateLimitsNewRoute
-  '/policy-bindings/$name/edit': typeof AuthenticatedPolicyBindingsNameEditRoute
   '/pools/$name/edit': typeof AuthenticatedPoolsNameEditRoute
   '/pricing/$name/edit': typeof AuthenticatedPricingNameEditRoute
   '/projects/$name/edit': typeof AuthenticatedProjectsNameEditRoute
@@ -845,8 +805,6 @@ export interface FileRoutesByTo {
   '/models/new': typeof AuthenticatedModelsNewRoute
   '/policies/$name': typeof AuthenticatedPoliciesNameRoute
   '/policies/new': typeof AuthenticatedPoliciesNewRoute
-  '/policy-bindings/$name': typeof AuthenticatedPolicyBindingsNameRoute
-  '/policy-bindings/new': typeof AuthenticatedPolicyBindingsNewRoute
   '/pools/$name': typeof AuthenticatedPoolsNameRoute
   '/pools/new': typeof AuthenticatedPoolsNewRoute
   '/pricing/$name': typeof AuthenticatedPricingNameRoute
@@ -880,7 +838,6 @@ export interface FileRoutesByTo {
   '/logs': typeof AuthenticatedLogsIndexRoute
   '/models': typeof AuthenticatedModelsIndexRoute
   '/policies': typeof AuthenticatedPoliciesIndexRoute
-  '/policy-bindings': typeof AuthenticatedPolicyBindingsIndexRoute
   '/pools': typeof AuthenticatedPoolsIndexRoute
   '/pricing': typeof AuthenticatedPricingIndexRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
@@ -900,7 +857,6 @@ export interface FileRoutesByTo {
   '/policies/budgets/new': typeof AuthenticatedPoliciesBudgetsNewRoute
   '/policies/rate-limits/$name': typeof AuthenticatedPoliciesRateLimitsNameRoute
   '/policies/rate-limits/new': typeof AuthenticatedPoliciesRateLimitsNewRoute
-  '/policy-bindings/$name/edit': typeof AuthenticatedPolicyBindingsNameEditRoute
   '/pools/$name/edit': typeof AuthenticatedPoolsNameEditRoute
   '/pricing/$name/edit': typeof AuthenticatedPricingNameEditRoute
   '/projects/$name/edit': typeof AuthenticatedProjectsNameEditRoute
@@ -924,7 +880,6 @@ export interface FileRoutesById {
   '/_authenticated/keys': typeof AuthenticatedKeysRoute
   '/_authenticated/models': typeof AuthenticatedModelsRouteWithChildren
   '/_authenticated/policies': typeof AuthenticatedPoliciesRouteWithChildren
-  '/_authenticated/policy-bindings': typeof AuthenticatedPolicyBindingsRouteWithChildren
   '/_authenticated/pricing': typeof AuthenticatedPricingRouteWithChildren
   '/_authenticated/projects': typeof AuthenticatedProjectsRouteWithChildren
   '/_authenticated/role-bindings': typeof AuthenticatedRoleBindingsRouteWithChildren
@@ -954,8 +909,6 @@ export interface FileRoutesById {
   '/_authenticated/models/new': typeof AuthenticatedModelsNewRoute
   '/_authenticated/policies/$name': typeof AuthenticatedPoliciesNameRoute
   '/_authenticated/policies/new': typeof AuthenticatedPoliciesNewRoute
-  '/_authenticated/policy-bindings/$name': typeof AuthenticatedPolicyBindingsNameRoute
-  '/_authenticated/policy-bindings/new': typeof AuthenticatedPolicyBindingsNewRoute
   '/_authenticated/pools/$name': typeof AuthenticatedPoolsNameRoute
   '/_authenticated/pools/new': typeof AuthenticatedPoolsNewRoute
   '/_authenticated/pricing/$name': typeof AuthenticatedPricingNameRoute
@@ -989,7 +942,6 @@ export interface FileRoutesById {
   '/_authenticated/logs/': typeof AuthenticatedLogsIndexRoute
   '/_authenticated/models/': typeof AuthenticatedModelsIndexRoute
   '/_authenticated/policies/': typeof AuthenticatedPoliciesIndexRoute
-  '/_authenticated/policy-bindings/': typeof AuthenticatedPolicyBindingsIndexRoute
   '/_authenticated/pools/': typeof AuthenticatedPoolsIndexRoute
   '/_authenticated/pricing/': typeof AuthenticatedPricingIndexRoute
   '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
@@ -1009,7 +961,6 @@ export interface FileRoutesById {
   '/_authenticated/policies/budgets/new': typeof AuthenticatedPoliciesBudgetsNewRoute
   '/_authenticated/policies/rate-limits/$name': typeof AuthenticatedPoliciesRateLimitsNameRoute
   '/_authenticated/policies/rate-limits/new': typeof AuthenticatedPoliciesRateLimitsNewRoute
-  '/_authenticated/policy-bindings/$name_/edit': typeof AuthenticatedPolicyBindingsNameEditRoute
   '/_authenticated/pools/$name_/edit': typeof AuthenticatedPoolsNameEditRoute
   '/_authenticated/pricing/$name_/edit': typeof AuthenticatedPricingNameEditRoute
   '/_authenticated/projects/$name_/edit': typeof AuthenticatedProjectsNameEditRoute
@@ -1034,7 +985,6 @@ export interface FileRouteTypes {
     | '/keys'
     | '/models'
     | '/policies'
-    | '/policy-bindings'
     | '/pricing'
     | '/projects'
     | '/role-bindings'
@@ -1063,8 +1013,6 @@ export interface FileRouteTypes {
     | '/models/new'
     | '/policies/$name'
     | '/policies/new'
-    | '/policy-bindings/$name'
-    | '/policy-bindings/new'
     | '/pools/$name'
     | '/pools/new'
     | '/pricing/$name'
@@ -1098,7 +1046,6 @@ export interface FileRouteTypes {
     | '/logs/'
     | '/models/'
     | '/policies/'
-    | '/policy-bindings/'
     | '/pools/'
     | '/pricing/'
     | '/projects/'
@@ -1118,7 +1065,6 @@ export interface FileRouteTypes {
     | '/policies/budgets/new'
     | '/policies/rate-limits/$name'
     | '/policies/rate-limits/new'
-    | '/policy-bindings/$name/edit'
     | '/pools/$name/edit'
     | '/pricing/$name/edit'
     | '/projects/$name/edit'
@@ -1157,8 +1103,6 @@ export interface FileRouteTypes {
     | '/models/new'
     | '/policies/$name'
     | '/policies/new'
-    | '/policy-bindings/$name'
-    | '/policy-bindings/new'
     | '/pools/$name'
     | '/pools/new'
     | '/pricing/$name'
@@ -1192,7 +1136,6 @@ export interface FileRouteTypes {
     | '/logs'
     | '/models'
     | '/policies'
-    | '/policy-bindings'
     | '/pools'
     | '/pricing'
     | '/projects'
@@ -1212,7 +1155,6 @@ export interface FileRouteTypes {
     | '/policies/budgets/new'
     | '/policies/rate-limits/$name'
     | '/policies/rate-limits/new'
-    | '/policy-bindings/$name/edit'
     | '/pools/$name/edit'
     | '/pricing/$name/edit'
     | '/projects/$name/edit'
@@ -1235,7 +1177,6 @@ export interface FileRouteTypes {
     | '/_authenticated/keys'
     | '/_authenticated/models'
     | '/_authenticated/policies'
-    | '/_authenticated/policy-bindings'
     | '/_authenticated/pricing'
     | '/_authenticated/projects'
     | '/_authenticated/role-bindings'
@@ -1265,8 +1206,6 @@ export interface FileRouteTypes {
     | '/_authenticated/models/new'
     | '/_authenticated/policies/$name'
     | '/_authenticated/policies/new'
-    | '/_authenticated/policy-bindings/$name'
-    | '/_authenticated/policy-bindings/new'
     | '/_authenticated/pools/$name'
     | '/_authenticated/pools/new'
     | '/_authenticated/pricing/$name'
@@ -1300,7 +1239,6 @@ export interface FileRouteTypes {
     | '/_authenticated/logs/'
     | '/_authenticated/models/'
     | '/_authenticated/policies/'
-    | '/_authenticated/policy-bindings/'
     | '/_authenticated/pools/'
     | '/_authenticated/pricing/'
     | '/_authenticated/projects/'
@@ -1320,7 +1258,6 @@ export interface FileRouteTypes {
     | '/_authenticated/policies/budgets/new'
     | '/_authenticated/policies/rate-limits/$name'
     | '/_authenticated/policies/rate-limits/new'
-    | '/_authenticated/policy-bindings/$name_/edit'
     | '/_authenticated/pools/$name_/edit'
     | '/_authenticated/pricing/$name_/edit'
     | '/_authenticated/projects/$name_/edit'
@@ -1422,13 +1359,6 @@ declare module '@tanstack/react-router' {
       path: '/policies'
       fullPath: '/policies'
       preLoaderRoute: typeof AuthenticatedPoliciesRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/policy-bindings': {
-      id: '/_authenticated/policy-bindings'
-      path: '/policy-bindings'
-      fullPath: '/policy-bindings'
-      preLoaderRoute: typeof AuthenticatedPolicyBindingsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/pricing': {
@@ -1668,27 +1598,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/policies/new'
       preLoaderRoute: typeof AuthenticatedPoliciesNewRouteImport
       parentRoute: typeof AuthenticatedPoliciesRoute
-    }
-    '/_authenticated/policy-bindings/': {
-      id: '/_authenticated/policy-bindings/'
-      path: '/'
-      fullPath: '/policy-bindings/'
-      preLoaderRoute: typeof AuthenticatedPolicyBindingsIndexRouteImport
-      parentRoute: typeof AuthenticatedPolicyBindingsRoute
-    }
-    '/_authenticated/policy-bindings/$name': {
-      id: '/_authenticated/policy-bindings/$name'
-      path: '/$name'
-      fullPath: '/policy-bindings/$name'
-      preLoaderRoute: typeof AuthenticatedPolicyBindingsNameRouteImport
-      parentRoute: typeof AuthenticatedPolicyBindingsRoute
-    }
-    '/_authenticated/policy-bindings/new': {
-      id: '/_authenticated/policy-bindings/new'
-      path: '/new'
-      fullPath: '/policy-bindings/new'
-      preLoaderRoute: typeof AuthenticatedPolicyBindingsNewRouteImport
-      parentRoute: typeof AuthenticatedPolicyBindingsRoute
     }
     '/_authenticated/pools/': {
       id: '/_authenticated/pools/'
@@ -2012,13 +1921,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPoliciesRateLimitsNewRouteImport
       parentRoute: typeof AuthenticatedPoliciesRoute
     }
-    '/_authenticated/policy-bindings/$name_/edit': {
-      id: '/_authenticated/policy-bindings/$name_/edit'
-      path: '/$name/edit'
-      fullPath: '/policy-bindings/$name/edit'
-      preLoaderRoute: typeof AuthenticatedPolicyBindingsNameEditRouteImport
-      parentRoute: typeof AuthenticatedPolicyBindingsRoute
-    }
     '/_authenticated/pools/$name_/edit': {
       id: '/_authenticated/pools/$name_/edit'
       path: '/pools/$name/edit'
@@ -2173,28 +2075,6 @@ const AuthenticatedPoliciesRouteChildren: AuthenticatedPoliciesRouteChildren = {
 const AuthenticatedPoliciesRouteWithChildren =
   AuthenticatedPoliciesRoute._addFileChildren(
     AuthenticatedPoliciesRouteChildren,
-  )
-
-interface AuthenticatedPolicyBindingsRouteChildren {
-  AuthenticatedPolicyBindingsNameRoute: typeof AuthenticatedPolicyBindingsNameRoute
-  AuthenticatedPolicyBindingsNewRoute: typeof AuthenticatedPolicyBindingsNewRoute
-  AuthenticatedPolicyBindingsIndexRoute: typeof AuthenticatedPolicyBindingsIndexRoute
-  AuthenticatedPolicyBindingsNameEditRoute: typeof AuthenticatedPolicyBindingsNameEditRoute
-}
-
-const AuthenticatedPolicyBindingsRouteChildren: AuthenticatedPolicyBindingsRouteChildren =
-  {
-    AuthenticatedPolicyBindingsNameRoute: AuthenticatedPolicyBindingsNameRoute,
-    AuthenticatedPolicyBindingsNewRoute: AuthenticatedPolicyBindingsNewRoute,
-    AuthenticatedPolicyBindingsIndexRoute:
-      AuthenticatedPolicyBindingsIndexRoute,
-    AuthenticatedPolicyBindingsNameEditRoute:
-      AuthenticatedPolicyBindingsNameEditRoute,
-  }
-
-const AuthenticatedPolicyBindingsRouteWithChildren =
-  AuthenticatedPolicyBindingsRoute._addFileChildren(
-    AuthenticatedPolicyBindingsRouteChildren,
   )
 
 interface AuthenticatedPricingRouteChildren {
@@ -2370,7 +2250,6 @@ interface AuthenticatedRouteChildren {
   AuthenticatedKeysRoute: typeof AuthenticatedKeysRoute
   AuthenticatedModelsRoute: typeof AuthenticatedModelsRouteWithChildren
   AuthenticatedPoliciesRoute: typeof AuthenticatedPoliciesRouteWithChildren
-  AuthenticatedPolicyBindingsRoute: typeof AuthenticatedPolicyBindingsRouteWithChildren
   AuthenticatedPricingRoute: typeof AuthenticatedPricingRouteWithChildren
   AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRouteWithChildren
   AuthenticatedRoleBindingsRoute: typeof AuthenticatedRoleBindingsRouteWithChildren
@@ -2411,8 +2290,6 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedKeysRoute: AuthenticatedKeysRoute,
   AuthenticatedModelsRoute: AuthenticatedModelsRouteWithChildren,
   AuthenticatedPoliciesRoute: AuthenticatedPoliciesRouteWithChildren,
-  AuthenticatedPolicyBindingsRoute:
-    AuthenticatedPolicyBindingsRouteWithChildren,
   AuthenticatedPricingRoute: AuthenticatedPricingRouteWithChildren,
   AuthenticatedProjectsRoute: AuthenticatedProjectsRouteWithChildren,
   AuthenticatedRoleBindingsRoute: AuthenticatedRoleBindingsRouteWithChildren,

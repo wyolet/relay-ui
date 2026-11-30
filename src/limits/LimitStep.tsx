@@ -1,12 +1,12 @@
 import { Boxes, Gauge, Tag } from "lucide-react";
 import { useId } from "react";
+import { PolicyLine } from "@/account-policy/PolicyLine";
 import { BudgetCapFields } from "@/budgets/BudgetCapFields";
 import { Input } from "@/components/ui/input";
 import type { LimitKind } from "@/limits/limitWrites";
 import { RateLimitFields } from "@/limits/RateLimitFields";
 import type { useAddLimitForm } from "@/limits/useAddLimitForm";
 import { ModelPicker } from "@/models/ModelPicker";
-import { PolicyLine } from "@/policy-bindings/PolicyLine";
 import { FieldError } from "@/shared/FieldError";
 import { FormSection } from "@/shared/FormSection";
 import { Segmented } from "@/shared/Segmented";

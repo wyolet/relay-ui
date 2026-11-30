@@ -1,21 +1,14 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Boxes, KeyRound, Link2, ShieldCheck, Users } from "lucide-react";
+import { AccountPolicy } from "@/account-policy/AccountPolicy";
+import { InheritedPolicies } from "@/account-policy/InheritedPolicies";
 import { useKeysForPrincipals } from "@/api/hooks/keys";
 import { useProjectPolicies } from "@/api/hooks/policies";
-import { usePolicyBindingsOwnedBy } from "@/api/hooks/policyBindings";
-import {
-	projectReferencesQueryOptions,
-	useDeleteProject,
-	useProject,
-	useProjectReferences,
-} from "@/api/hooks/projects";
+import { useProject, useProjectReferences } from "@/api/hooks/projects";
 import { useServiceAccountsInProject } from "@/api/hooks/serviceAccounts";
 import { resolveWindow, useScopeSpend } from "@/api/hooks/usage";
 import { displayLabel } from "@/lib/displayLabel";
 import { EraseBodiesButton } from "@/logs/EraseBodiesButton";
-import { AccountChips } from "@/policy-bindings/AccountChips";
-import { AccountPolicy } from "@/policy-bindings/AccountPolicy";
-import { InheritedPolicies } from "@/policy-bindings/InheritedPolicies";
 import { ProjectRail } from "@/projects/ProjectRail";
 import { useToggleProjectEnabled } from "@/projects/useToggleProjectEnabled";
 import { ScopeRoleBindingsCard } from "@/role-bindings/ScopeRoleBindingsCard";
@@ -47,7 +40,6 @@ export function ProjectDetailView({ name }: { name: string }) {
 		.filter((id) => id.length > 0);
 	const keys = useKeysForPrincipals(serviceAccountIds);
 	const policies = useProjectPolicies(projectId);
-	const policyBindings = usePolicyBindingsOwnedBy(projectId);
 	const period = resolveWindow("month");
 	const { spend, unavailable } = useScopeSpend(
 		"project_id",
@@ -56,8 +48,7 @@ export function ProjectDetailView({ name }: { name: string }) {
 		period,
 	);
 	const navigate = useNavigate();
-	const del = useConfirmedDelete(useDeleteProject(), {
-		references: projectReferencesQueryOptions,
+	const del = useConfirmedDelete("projects", {
 		noun: "project",
 		onDeleted: () => void navigate({ to: "/projects" }),
 	});
@@ -127,10 +118,7 @@ export function ProjectDetailView({ name }: { name: string }) {
 					<dl className="divide-y divide-border">
 						<AccountPolicy
 							accountRef={{ ownerOf: { kind: "project", id: projectId } }}
-							attach={{
-								label: displayLabel(project.metadata),
-								owner: { kind: "project", id: projectId },
-							}}
+							attachFor={displayLabel(project.metadata)}
 						/>
 						<InheritedPolicies
 							accountRef={{ ownerOf: { kind: "project", id: projectId } }}
@@ -200,43 +188,6 @@ export function ProjectDetailView({ name }: { name: string }) {
 					)}
 				</DetailCard>
 
-				<DetailCard
-					title="Policy bindings"
-					icon={ShieldCheck}
-					action={
-						<Link
-							to="/policy-bindings/new"
-							search={{ project_id: projectId }}
-							className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
-						>
-							New policy binding
-						</Link>
-					}
-				>
-					{(policyBindings.data?.items ?? []).length === 0 ? (
-						<DetailEmpty>This project owns no policy bindings.</DetailEmpty>
-					) : (
-						<ul className="divide-y divide-border">
-							{(policyBindings.data?.items ?? []).map((b) => (
-								<DetailListRow key={b.metadata.name}>
-									<Link
-										to="/policy-bindings/$name"
-										params={{ name: b.metadata.name }}
-										className="min-w-0 truncate text-foreground hover:underline"
-									>
-										{displayLabel(b.metadata)}
-									</Link>
-									{(b.spec.accountIds ?? []).length > 0 ? (
-										<AccountChips accountIds={b.spec.accountIds ?? []} />
-									) : (
-										<span className="text-muted-foreground">No accounts</span>
-									)}
-								</DetailListRow>
-							))}
-						</ul>
-					)}
-				</DetailCard>
-
 				<ScopeRoleBindingsCard scopeKind="project" scopeId={projectId} />
 
 				<DetailCard title="References" icon={Link2}>
@@ -247,17 +198,7 @@ export function ProjectDetailView({ name }: { name: string }) {
 				</DetailCard>
 			</DetailWithRail>
 
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-					blocking={del.blocking}
-					checking={del.checking}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

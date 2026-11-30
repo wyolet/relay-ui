@@ -21,13 +21,13 @@ async function postPseudoHostKey(
 	throw new PseudoRefusal(response.status, error);
 }
 
-/** Checks the key with the provider, then makes the account, its tier binding, the key and the shares in one request; a refusal writes nothing. */
+/** Checks the key with the provider, then makes the account under its tier, the key and the shares in one request; a refusal writes nothing. */
 export function useCreatePseudoHostKey() {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: (body: PseudoHostKey) => postPseudoHostKey(body, false),
 		onSuccess: () => {
-			for (const key of [["accounts"], ["host-keys"], ["policy-bindings"]]) {
+			for (const key of [["accounts"], ["host-keys"]]) {
 				void queryClient.invalidateQueries({ queryKey: key });
 			}
 		},

@@ -8,9 +8,7 @@ import { hostKeysListQueryOptions } from "@/api/hooks/hostkeys";
 import {
 	hostDetailQueryOptions,
 	hostPoliciesQueryOptions,
-	hostReferencesQueryOptions,
 	hostsListQueryOptions,
-	useDeleteHost,
 	useHost,
 	useUpdateHost,
 } from "@/api/hooks/hosts";
@@ -74,8 +72,7 @@ function HostDetailInner() {
 	const { data: host } = useHost(name);
 	const updateHost = useUpdateHost();
 	const toastSaveError = useSaveErrorToast();
-	const del = useConfirmedDelete(useDeleteHost(), {
-		references: hostReferencesQueryOptions,
+	const del = useConfirmedDelete("hosts", {
 		noun: "host",
 		onDeleted: () => void navigate({ to: "/models" }),
 	});
@@ -115,17 +112,7 @@ function HostDetailInner() {
 				}
 				deleting={del.isPending}
 			/>
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-					blocking={del.blocking}
-					checking={del.checking}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

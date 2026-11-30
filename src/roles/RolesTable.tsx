@@ -4,12 +4,7 @@ import {
 	FEATURE_CUSTOM_ROLES,
 	useHasLicenseFeature,
 } from "@/api/hooks/license";
-import {
-	type RolesListParams,
-	roleReferencesQueryOptions,
-	useDeleteRole,
-	useRolesList,
-} from "@/api/hooks/roles";
+import { type RolesListParams, useRolesList } from "@/api/hooks/roles";
 import { FilterBar } from "@/filters/FilterBar";
 import { toolbarMainActionClassName } from "@/filters/ToolbarActions";
 import { activeFilterCount } from "@/filters/toQueryParams";
@@ -67,8 +62,7 @@ export function RolesTable() {
 	const { search, isStale } = useDeferredSearch(live);
 	const { data } = useRolesList(toRolesParams(search));
 	const canAuthor = useHasLicenseFeature(FEATURE_CUSTOM_ROLES);
-	const del = useConfirmedDelete(useDeleteRole(), {
-		references: roleReferencesQueryOptions,
+	const del = useConfirmedDelete("roles", {
 		noun: "role",
 	});
 
@@ -195,17 +189,7 @@ export function RolesTable() {
 					</div>
 				)}
 			</StaleContent>
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-					blocking={del.blocking}
-					checking={del.checking}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

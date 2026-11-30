@@ -1,5 +1,5 @@
 import { ShieldCheck } from "lucide-react";
-import { POLICY_SET_ABOVE_LINE } from "@/policy-bindings/ownPolicy";
+import { POLICY_SET_ABOVE_LINE } from "@/account-policy/ownPolicy";
 
 /** What the target is under now, above the fields that replace it. */
 export function PolicyLine({ line }: { line: string }) {

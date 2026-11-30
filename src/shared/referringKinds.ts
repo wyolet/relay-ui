@@ -34,7 +34,6 @@ const NOUNS: Record<string, readonly [string, string]> = {
 	model: ["model", "models"],
 	overlay: ["overlay", "overlays"],
 	policy: ["policy", "policies"],
-	"policy-binding": ["policy binding", "policy bindings"],
 	pool: ["pool", "pools"],
 	pricing: ["rate sheet", "rate sheets"],
 	project: ["project", "projects"],
@@ -164,11 +163,4 @@ export function referenceKinds(
 		})),
 		new Map(),
 	);
-}
-
-/** The rows of a references read that a delete of the target refuses for. */
-export function blockingKinds(
-	items: readonly Reference[] | null | undefined,
-): ReferringKind[] {
-	return referenceKinds((items ?? []).filter((r) => r.blocks));
 }

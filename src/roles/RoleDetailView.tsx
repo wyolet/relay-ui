@@ -1,11 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Link2, ShieldCheck } from "lucide-react";
-import {
-	roleReferencesQueryOptions,
-	useDeleteRole,
-	useRole,
-	useRoleReferences,
-} from "@/api/hooks/roles";
+import { useRole, useRoleReferences } from "@/api/hooks/roles";
 import { displayLabel } from "@/lib/displayLabel";
 import {
 	BuiltinRoleNotice,
@@ -28,8 +23,7 @@ export function RoleDetailView({ name }: { name: string }) {
 	const { data: refs } = useRoleReferences(role.metadata.id);
 	const { builtin, canAuthor, editable } = useRoleAuthoring(role);
 	const navigate = useNavigate();
-	const del = useConfirmedDelete(useDeleteRole(), {
-		references: roleReferencesQueryOptions,
+	const del = useConfirmedDelete("roles", {
 		noun: "role",
 		onDeleted: () => void navigate({ to: "/users", search: { tab: "roles" } }),
 	});
@@ -118,17 +112,7 @@ export function RoleDetailView({ name }: { name: string }) {
 					/>
 				</DetailCard>
 
-				{del.target && (
-					<DeleteConfirm
-						resourceName={del.target.name}
-						onConfirm={() => void del.confirm()}
-						onCancel={del.cancel}
-						isPending={del.isPending}
-						error={del.error}
-						blocking={del.blocking}
-						checking={del.checking}
-					/>
-				)}
+				<DeleteConfirm del={del} />
 			</div>
 		</div>
 	);

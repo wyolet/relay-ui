@@ -1,5 +1,6 @@
+import { PolicySelectItems } from "@/account-policy/PolicySelectItems";
+import { useAttachPolicyForm } from "@/account-policy/useAttachPolicyForm";
 import type { Account } from "@/api/hooks/accounts";
-import type { PolicyBinding } from "@/api/types/policyBinding";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -15,40 +16,29 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import type { AttachEntity } from "@/policy-bindings/attachPolicy";
-import { PolicySelectItems } from "@/policy-bindings/PolicySelectItems";
-import { useAttachPolicyForm } from "@/policy-bindings/useAttachPolicyForm";
 
 const ERROR_ID = "attach-policy-error";
 
-/** Picks the policy the entity's account is bound to. */
+/** Picks the policy the entity's account names. */
 export function AttachPolicyDialog({
-	entity,
+	entityLabel,
 	account,
-	binding,
 	onClose,
 }: {
-	entity: AttachEntity;
+	entityLabel: string;
 	account: Account;
-	binding: PolicyBinding | undefined;
 	onClose: () => void;
 }) {
-	const {
-		form,
-		values,
-		options,
-		policyError,
-		isSubmitting,
-		sharedNote,
-		setPolicy,
-	} = useAttachPolicyForm({ entity, account, binding, onSaved: onClose });
+	const { form, values, options, policyError, isSubmitting, setPolicy } =
+		useAttachPolicyForm({ entityLabel, account, onSaved: onClose });
 
 	return (
 		<Dialog open onOpenChange={(next) => !next && !isSubmitting && onClose()}>
 			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
 					<DialogTitle>
-						{binding ? "Change policy of" : "Attach a policy to"} {entity.label}
+						{account.spec.policyId ? "Change policy of" : "Attach a policy to"}{" "}
+						{entityLabel}
 					</DialogTitle>
 					<DialogDescription>
 						Requests in this account must pass the policy, on top of any policy
@@ -91,9 +81,6 @@ export function AttachPolicyDialog({
 						<p id={ERROR_ID} className="text-[11px] text-destructive">
 							{policyError}
 						</p>
-					)}
-					{sharedNote && (
-						<p className="text-[11px] text-muted-foreground">{sharedNote}</p>
 					)}
 				</form>
 

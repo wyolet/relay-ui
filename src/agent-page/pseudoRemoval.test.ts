@@ -15,7 +15,6 @@ const SA = "sa-1";
 const list: RemovalList = {
 	deleted: [
 		{ kind: "key", id: "k1", name: "indexer-key" },
-		{ kind: "policy-binding", id: "pb1", name: "indexer-binding" },
 		{ kind: "service-account", id: SA, name: "indexer" },
 		{ kind: "account", id: "a1", name: "sa-indexer" },
 		{ kind: "pool", id: "pool-b", name: "indexer-pool-b" },
@@ -60,7 +59,7 @@ describe("pseudoRemovalBody", () => {
 			spec: {
 				serviceAccountId: SA,
 				keep: ["pool-c"],
-				expect: ["k1", "pb1", SA, "a1", "pool-b", "pol-1"],
+				expect: ["k1", SA, "a1", "pool-b", "pol-1"],
 			},
 		});
 	});
@@ -121,13 +120,13 @@ describe("removalList", () => {
 				deleted: list.deleted,
 				deletedHidden: 2,
 				kept: null,
-				updated: [{ kind: "policy-binding", id: "pb2", name: "shared" }],
+				updated: [{ kind: "account", id: "a2", name: "shared" }],
 				updatedHidden: 1,
 			}),
 		).toEqual({
 			deleted: list.deleted,
 			deletedHidden: 2,
-			updated: [{ kind: "policy-binding", id: "pb2", name: "shared" }],
+			updated: [{ kind: "account", id: "a2", name: "shared" }],
 			updatedHidden: 1,
 			kept: [],
 			keptHidden: 0,

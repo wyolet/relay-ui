@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PolicySetAbove } from "@/account-policy/PolicyLine";
 import { LimitAdded } from "@/limits/LimitAdded";
 import { LimitStep } from "@/limits/LimitStep";
 import { ReviewStep } from "@/limits/ReviewStep";
@@ -9,7 +10,6 @@ import {
 	useAddLimitForm,
 } from "@/limits/useAddLimitForm";
 import { useLimitTarget } from "@/limits/useLimitTarget";
-import { PolicySetAbove } from "@/policy-bindings/PolicyLine";
 import { PageLoader } from "@/shared/Spinner";
 import { StepForm } from "@/shared/StepForm";
 import type { ShortcutTargetKind } from "@/shortcuts/registry";

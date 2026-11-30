@@ -1,15 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Building2, Link2, Users } from "lucide-react";
+import { AccountPolicy } from "@/account-policy/AccountPolicy";
 import { useProjectsInTeam } from "@/api/hooks/projects";
-import {
-	teamReferencesQueryOptions,
-	useDeleteTeam,
-	useTeam,
-	useTeamReferences,
-} from "@/api/hooks/teams";
+import { useTeam, useTeamReferences } from "@/api/hooks/teams";
 import { resolveWindow, useScopeSpend } from "@/api/hooks/usage";
 import { displayLabel } from "@/lib/displayLabel";
-import { AccountPolicy } from "@/policy-bindings/AccountPolicy";
 import { ScopeRoleBindingsCard } from "@/role-bindings/ScopeRoleBindingsCard";
 import { BackLink } from "@/shared/BackLink";
 import { Chip } from "@/shared/Chip";
@@ -40,8 +35,7 @@ export function TeamDetailView({ name }: { name: string }) {
 	);
 	const { setEnabled, isPending: isToggling } = useToggleTeamEnabled();
 	const navigate = useNavigate();
-	const del = useConfirmedDelete(useDeleteTeam(), {
-		references: teamReferencesQueryOptions,
+	const del = useConfirmedDelete("teams", {
 		noun: "team",
 		onDeleted: () => void navigate({ to: "/teams" }),
 	});
@@ -111,10 +105,7 @@ export function TeamDetailView({ name }: { name: string }) {
 					<dl className="divide-y divide-border">
 						<AccountPolicy
 							accountRef={{ ownerOf: { kind: "team", id: teamId } }}
-							attach={{
-								label: displayLabel(team.metadata),
-								owner: { kind: "team", id: teamId },
-							}}
+							attachFor={displayLabel(team.metadata)}
 						/>
 					</dl>
 				</DetailCard>
@@ -149,17 +140,7 @@ export function TeamDetailView({ name }: { name: string }) {
 				</DetailCard>
 			</DetailWithRail>
 
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-					blocking={del.blocking}
-					checking={del.checking}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

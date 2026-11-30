@@ -94,13 +94,6 @@ function policy(id: string, displayName: string, owner: object, spec: object) {
 	return { metadata: { id, name: id, displayName, owner, resourceVersion: "7" }, spec };
 }
 
-function binding(policyId: string, accountIds: string[]) {
-	return {
-		metadata: { id: `b-${policyId}`, name: `b-${policyId}` },
-		spec: { policyId, accountIds },
-	};
-}
-
 function pool(id: string, displayName: string, spec: object) {
 	return { metadata: { id, name: id, displayName }, spec };
 }
@@ -128,7 +121,8 @@ interface OneRequest {
 
 interface Setup {
 	policies?: ReturnType<typeof policy>[];
-	bindings?: ReturnType<typeof binding>[];
+	/** The policy each account names, by account id. */
+	accountPolicies?: Record<string, string>;
 	pools?: ReturnType<typeof pool>[];
 	/** `GET /pools?usable_by=…`: the pools the target's scope may link. */
 	usablePools?: ReturnType<typeof pool>[];
@@ -148,13 +142,20 @@ async function mockAccessApi(page: Page, setup: Setup = {}): Promise<Sent[]> {
 	const sent: Sent[] = [];
 	let failed = false;
 	const policies = setup.policies ?? [];
+	const withPolicy = <T extends { metadata: { id: string }; spec: object }>(a: T): T => {
+		const policyId = setup.accountPolicies?.[a.metadata.id];
+		return policyId ? { ...a, spec: { ...a.spec, policyId } } : a;
+	};
+	const otherAccount = withPolicy({
+		metadata: { id: "acct-other", name: "acct-other", owner: { kind: "team", id: TEAM } },
+		spec: { kind: "personal" },
+	});
 	await mockApi(page, {
 		...EMPTY_GRAPH,
 		contexts,
 		roles: ["admin"],
 		hosts,
 		policies,
-		policyBindings: setup.bindings ?? [],
 		serviceAccounts: [serviceAccount],
 		features: setup.features ?? { shortcutAccess: true },
 		pseudoKinds: setup.pseudoKinds ?? (setup.oneRequest ? ["access"] : []),
@@ -188,12 +189,21 @@ async function mockAccessApi(page: Page, setup: Setup = {}): Promise<Sent[]> {
 			const kind = url.searchParams.get("kind");
 			const items =
 				kind === "team"
-					? [teamAccount]
+					? [withPolicy(teamAccount)]
 					: kind === "service"
-						? [laneAccount]
+						? [withPolicy(laneAccount)]
 						: url.searchParams.has("usable_by")
 							? [teamAnthropic, teamOllama]
-							: [teamAnthropic, teamOllama, myAnthropic];
+							: kind === "provider"
+								? [teamAnthropic, teamOllama, myAnthropic]
+								: [
+										withPolicy(teamAccount),
+										withPolicy(laneAccount),
+										otherAccount,
+										teamAnthropic,
+										teamOllama,
+										myAnthropic,
+									];
 			return route.fulfill({ json: { items, total: items.length } });
 		}
 		if (setup.failOnce === path && !failed) {
@@ -236,7 +246,9 @@ async function mockAccessApi(page: Page, setup: Setup = {}): Promise<Sent[]> {
 			});
 		}
 		if (path.endsWith("/policy")) {
-			return route.fulfill({ json: { binding: binding(String(body.policyId), []) } });
+			return route.fulfill({
+				json: { ...withPolicy(teamAccount), spec: { kind: "team", policyId: body.policyId } },
+			});
 		}
 		return route.fulfill({
 			json: { ...body, metadata: { name: id, id, ...body.metadata } },
@@ -347,7 +359,7 @@ test.describe("Set access", () => {
 		async function openOwnPolicy(page: Page): Promise<Sent[]> {
 			const sent = await mockAccessApi(page, {
 				policies: [policy("pol-1", "Team policy", { kind: "team", id: TEAM }, spec)],
-				bindings: [binding("pol-1", ["acct-team"])],
+				accountPolicies: { "acct-team": "pol-1" },
 				pools: [
 					pool("pool-ollama", "Ollama pool", { hostId: OLLAMA, accountIds: [] }),
 					pool("pool-old", "Old pool", { hostId: ANTHROPIC, accountIds: ["acct-anthropic"] }),
@@ -432,7 +444,7 @@ test.describe("Set access", () => {
 		};
 		const sent = await mockAccessApi(page, {
 			policies: [policy("pol-shared", "Shared policy", { kind: "team", id: TEAM }, spec)],
-			bindings: [binding("pol-shared", ["acct-team", "acct-other"])],
+			accountPolicies: { "acct-team": "pol-shared", "acct-other": "pol-shared" },
 		});
 		await page.goto(SET_ACCESS);
 		await expect(
@@ -461,7 +473,7 @@ test.describe("Set access", () => {
 	});
 
 	test("a policy set above the caller offers no fields and no save", async ({ page }) => {
-		const sent = await mockAccessApi(page, { bindings: [binding("hidden", ["acct-team"])] });
+		const sent = await mockAccessApi(page, { accountPolicies: { "acct-team": "hidden" } });
 		await page.goto(SET_ACCESS);
 		await expect(
 			page.getByText("Limited by a policy you can't see or change. Ask whoever set it."),
@@ -516,9 +528,10 @@ const currentPool = (id: string, hostId: string, over: object = {}) => ({
 	...over,
 });
 
-const MADE_POLICY = [row("policy", "platform"), row("policy-binding", "platform-binding")];
+const MADE_POLICY = [row("policy", "platform")];
+const SET_ON_TEAM = [row("account", "team-platform")];
 const NONE_OPENING = answer({ case: "none" });
-const NONE_DRY_RUN = answer({ case: "none", created: MADE_POLICY });
+const NONE_DRY_RUN = answer({ case: "none", created: MADE_POLICY, updated: SET_ON_TEAM });
 const NONE_SAVED = answer({
 	case: "none",
 	policy: { id: "pol-made", name: "platform" },
@@ -560,10 +573,12 @@ test.describe("Set access in one request", () => {
 		await expect(page.getByText("No policy yet")).toBeVisible();
 		await pickOllamaAndGemma(page);
 
-		const planned = page.getByRole("list", { name: "What Save access does" });
-		await expect(planned.getByRole("listitem")).toHaveText([
+		const planned = page.getByRole("region", { name: "What Save access does" });
+		await expect(planned.getByRole("list", { name: "Makes" }).getByRole("listitem")).toHaveText([
 			/^Policy\s*platform$/,
-			/^Policy binding\s*platform-binding$/,
+		]);
+		await expect(planned.getByRole("list", { name: "Changes" }).getByRole("listitem")).toHaveText([
+			/^Account\s*team-platform$/,
 		]);
 		await page.getByRole("button", { name: "Save access" }).click();
 
@@ -581,7 +596,6 @@ test.describe("Set access in one request", () => {
 		expect(sent[0]?.body).toEqual({ spec: { target: TEAM_TARGET } });
 		expect(sent[2]?.body).toEqual(OLLAMA_GEMMA);
 		expect(sent[1]?.body).toEqual(OLLAMA_GEMMA);
-		expect(reads).not.toContain("policy-bindings");
 		expect(reads).not.toContain("policies");
 	});
 
@@ -1081,7 +1095,6 @@ test.describe("Set access in one request", () => {
 						hiddenPools: 1,
 						models: [],
 						linksNoPools: false,
-						bindingEnabled: true,
 					},
 				}),
 				dryRuns: [answer({ case: "own", updated: [row("policy", "team-policy")] })],
@@ -1111,28 +1124,6 @@ test.describe("Set access in one request", () => {
 		});
 	});
 
-	test("a disabled binding: the policy line says the policy doesn't apply now", async ({ page }) => {
-		await mockAccessApi(page, {
-			oneRequest: {
-				opening: answer({
-					case: "own",
-					current: {
-						policy: { id: "pol-1", name: "team-policy" },
-						pools: null,
-						hiddenPools: 0,
-						models: [],
-						linksNoPools: true,
-						bindingEnabled: false,
-					},
-				}),
-			},
-		});
-		await page.goto(SET_ACCESS);
-		await expect(page.getByText("Policy team-policy", { exact: true })).toBeVisible();
-		await expect(
-			page.getByText("Its binding is turned off, so this policy doesn't apply to it now."),
-		).toBeVisible();
-	});
 
 	test("with the access kind off, the chain runs", async ({ page }) => {
 		const sent = await mockAccessApi(page, { pseudoKinds: ["agents"] });

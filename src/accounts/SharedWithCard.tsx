@@ -82,16 +82,10 @@ export function SharedWithCard({ account }: { account: Account }) {
 
 			{sharing && <ShareAccountDialog account={account} onClose={closeShare} />}
 
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					description="The receiver loses this account's keys, and pools that draw on the shared account lose it."
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-				/>
-			)}
+			<DeleteConfirm
+				del={del}
+				description="The receiver loses this account's keys, and pools that draw on the shared account lose it."
+			/>
 		</DetailCard>
 	);
 }

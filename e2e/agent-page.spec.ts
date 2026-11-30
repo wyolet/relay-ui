@@ -55,10 +55,19 @@ const serviceAccount = (id: string, name: string, displayName: string, labels?: 
 const agent = serviceAccount(AGENT, "indexer-1234", "Indexer", { "sa-type": "agent" });
 const plain = serviceAccount("sa-ci", "ci-bot", "CI bot");
 
-const lane = (id: string, holder: string) => ({
+const lane = (id: string, holder: string, policyId?: string) => ({
 	metadata: { id, name: id, owner: { kind: "project", id: PROJECT } },
-	spec: { kind: "service", holder: { kind: "serviceaccount", id: holder } },
+	spec: {
+		kind: "service",
+		holder: { kind: "serviceaccount", id: holder },
+		...(policyId ? { policyId } : {}),
+	},
 });
+/** Another account naming the policy made for the agent. */
+const otherAccount = {
+	metadata: { id: "acct-other", name: "acct-other", owner: { kind: "team", id: "team-x" } },
+	spec: { kind: "team", policyId: "pol-shared" },
+};
 const providerAccount = (id: string, displayName: string, owner: object) => ({
 	metadata: { id, name: id, displayName, owner },
 	spec: { kind: "provider", hostId: HOST },
@@ -71,7 +80,13 @@ const myAccount = providerAccount("acct-mine", "My Anthropic", {
 	kind: "user",
 	id: "test-user",
 });
-const accounts = [lane("acct-src-lane", AGENT), lane("acct-new-lane", NEW_AGENT), projectAccount, myAccount];
+const accounts = [
+	lane("acct-src-lane", AGENT, "pol-src"),
+	lane("acct-new-lane", NEW_AGENT),
+	projectAccount,
+	myAccount,
+	otherAccount,
+];
 
 const keys = ["k1", "k2"].map((id) => ({
 	metadata: { id, name: `indexer-key-${id}` },
@@ -136,16 +151,6 @@ function pseudoAnswer(dryRun: boolean) {
 		},
 	};
 }
-const bindings = [
-	{
-		metadata: { id: "pb-src", name: "pb-src" },
-		spec: { policyId: "pol-src", accountIds: ["acct-src-lane"] },
-	},
-	{
-		metadata: { id: "pb-other", name: "pb-other" },
-		spec: { policyId: "pol-shared", accountIds: ["acct-other"] },
-	},
-];
 
 interface Sent {
 	method: string;
@@ -181,7 +186,6 @@ interface AgentPageMock {
 const REMOVAL_DELETED = [
 	{ kind: "key", id: "k1", name: "indexer-key-k1" },
 	{ kind: "key", id: "k2", name: "indexer-key-k2" },
-	{ kind: "policy-binding", id: "pb-src", name: "pb-src" },
 	{ kind: "service-account", id: AGENT, name: "indexer-1234" },
 	{ kind: "account", id: "acct-src-lane", name: "acct-src-lane" },
 	{ kind: "policy", id: "pol-src", name: "indexer-policy" },
@@ -234,7 +238,6 @@ async function mockAgentPage(
 		accounts,
 		keys,
 		policies: [sourcePolicy, sharedPolicy],
-		policyBindings: bindings,
 		...(oneRequest ? { pseudoKinds: ["agents"], hosts } : {}),
 		...(removal ? { pseudoKinds: ["agent-removals"] } : {}),
 	});
@@ -297,7 +300,9 @@ async function mockAgentPage(
 				},
 			});
 		}
-		if (path.endsWith("/policy")) return route.fulfill({ json: { previousBindingDeleted: true } });
+		if (path.endsWith("/policy")) {
+			return route.fulfill({ json: { ...lane(path.split("/")[1] ?? "", NEW_AGENT), spec: { kind: "service", policyId: body.policyId } } });
+		}
 		return route.fulfill({ json: { ...body, metadata: { ...body.metadata, id, name: id } } });
 	});
 	return sent;
@@ -314,7 +319,6 @@ const LIST_URL = /\/service-accounts(\?|$)/;
 const REMOVAL = [
 	"DELETE keys/by-id/k1",
 	"DELETE keys/by-id/k2",
-	"PUT accounts/acct-src-lane/policy",
 	"DELETE service-accounts/by-id/sa-src",
 	"DELETE policies/by-id/pol-src",
 	"DELETE pools/by-id/pool-a",
@@ -375,7 +379,6 @@ test.describe("Agent page shortcuts", () => {
 		await expect(dialog.getByRole("listitem")).toHaveText([
 			"Delete key indexer-key-k1",
 			"Delete key indexer-key-k2",
-			"Take the agent off policy Indexer policy",
 			"Delete service account Indexer",
 			"Delete policy Indexer policy",
 			"Delete pool Indexer pool",
@@ -395,7 +398,6 @@ test.describe("Agent page shortcuts", () => {
 		await expect(page).toHaveURL(LIST_URL);
 		await expect(page.getByText('Agent "Indexer" removed.')).toBeVisible();
 		expect(sent.map((s) => `${s.method} ${s.path}`)).toEqual(REMOVAL);
-		expect(sent[2]?.body).toEqual({ policyId: null });
 	});
 
 	test("an unticked pool stays", async ({ page }) => {
@@ -425,8 +427,8 @@ test.describe("Agent page shortcuts", () => {
 		await dialog.getByRole("button", { name: "Remove agent" }).click();
 
 		await expect(dialog.getByText("service account is referenced")).toBeVisible();
-		await expect(dialog.getByText("3 of 7 steps are done and kept.")).toBeVisible();
-		expect(sent.map((s) => `${s.method} ${s.path}`)).toEqual(REMOVAL.slice(0, 3));
+		await expect(dialog.getByText("2 of 6 steps are done and kept.")).toBeVisible();
+		expect(sent.map((s) => `${s.method} ${s.path}`)).toEqual(REMOVAL.slice(0, 2));
 
 		await dialog.getByRole("button", { name: "Retry" }).click();
 		await expect(page).toHaveURL(LIST_URL);
@@ -537,7 +539,6 @@ test.describe("Agent page shortcuts", () => {
 		await expect(removalList(dialog).getByRole("listitem")).toHaveText([
 			/^Key\s*indexer-key-k1$/,
 			/^Key\s*indexer-key-k2$/,
-			/^Policy binding\s*pb-src$/,
 			/^Service account\s*indexer-1234$/,
 			/^Account\s*acct-src-lane$/,
 			/^Policy\s*indexer-policy$/,
@@ -578,7 +579,7 @@ test.describe("Agent page shortcuts", () => {
 		const dialog = await openOneRequestRemoval(page);
 		await dialog.getByRole("button", { name: /^Policy indexer-policy/ }).click();
 
-		await expect(removalList(dialog).getByRole("listitem")).toHaveCount(5);
+		await expect(removalList(dialog).getByRole("listitem")).toHaveCount(4);
 		await expect(dialog.getByRole("button", { name: /^Policy indexer-policy/ })).toHaveText(
 			/Kept$/,
 		);
@@ -596,7 +597,7 @@ test.describe("Agent page shortcuts", () => {
 				spec: {
 					serviceAccountId: AGENT,
 					keep: ["pol-src"],
-					expect: ["k1", "k2", "pb-src", AGENT, "acct-src-lane"],
+					expect: ["k1", "k2", AGENT, "acct-src-lane"],
 				},
 			},
 		]);
@@ -773,7 +774,7 @@ test.describe("Agent page shortcuts", () => {
 	test("Remove agent: rows the caller can't read are counted under their lists, never sent as expect", async ({
 		page,
 	}) => {
-		const shared = { kind: "policy-binding", id: "pb-shared", name: "shared-binding" };
+		const shared = { kind: "account", id: "acct-shared", name: "shared-account" };
 		const sent = await mockAgentPage(page, FLAGS, {
 			removal: (body, dryRun) => {
 				if (!dryRun) return undefined;
@@ -793,7 +794,7 @@ test.describe("Agent page shortcuts", () => {
 		await expect(removalList(dialog).getByRole("listitem")).toHaveCount(REMOVAL_IDS.length);
 		await expect(dialog.getByText("and 2 more you can't see")).toBeVisible();
 		await expect(dialog.getByRole("list", { name: "Changed and kept" }).getByRole("listitem")).toHaveText([
-			/^Policy binding\s*shared-binding$/,
+			/^Account\s*shared-account$/,
 		]);
 		await expect(dialog.getByText("and 1 more you can't see")).toBeVisible();
 		await expect(dialog.getByText("and 3 more you can't see")).toBeVisible();

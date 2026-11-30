@@ -6,9 +6,7 @@ import {
 	modelDetailQueryOptions,
 	modelHostsQueryOptions,
 	modelPoliciesQueryOptions,
-	modelReferencesQueryOptions,
 	modelsListQueryOptions,
-	useDeleteModel,
 	useModel,
 	useSetModelEnabled,
 } from "@/api/hooks/models";
@@ -60,8 +58,7 @@ function ModelDetailInner() {
 	const { data: model } = useModel(name);
 	const setEnabled = useSetModelEnabled();
 	const toastSaveError = useSaveErrorToast();
-	const del = useConfirmedDelete(useDeleteModel(), {
-		references: modelReferencesQueryOptions,
+	const del = useConfirmedDelete("models", {
 		noun: "model",
 		onDeleted: () => void navigate({ to: "/models" }),
 	});
@@ -93,17 +90,7 @@ function ModelDetailInner() {
 				}
 				deleting={del.isPending}
 			/>
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-					blocking={del.blocking}
-					checking={del.checking}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

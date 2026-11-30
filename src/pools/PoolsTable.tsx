@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { Layers, Plus } from "lucide-react";
-import { poolReferencesQueryOptions, useDeletePool } from "@/api/hooks/pools";
 import { FilterBar } from "@/filters/FilterBar";
 import { toolbarMainActionClassName } from "@/filters/ToolbarActions";
 import type { FilterDef } from "@/filters/types";
@@ -25,8 +24,7 @@ const POOL_FILTERS = [
 
 export function PoolsTable() {
 	const { rows, total, q, setQ, owner } = usePoolRows();
-	const del = useConfirmedDelete(useDeletePool(), {
-		references: poolReferencesQueryOptions,
+	const del = useConfirmedDelete("pools", {
 		noun: "pool",
 	});
 
@@ -76,17 +74,7 @@ export function PoolsTable() {
 				</LineTable>
 			)}
 
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-					blocking={del.blocking}
-					checking={del.checking}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

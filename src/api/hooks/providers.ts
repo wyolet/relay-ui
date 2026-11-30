@@ -5,7 +5,6 @@ import {
 	useSuspenseQuery,
 } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
-import type { DetachedLinks } from "@/api/types/errors";
 import type { Provider, ProviderListResponse } from "@/api/types/provider";
 import { unwrap } from "@/api/unwrap";
 
@@ -70,24 +69,6 @@ export function useUpdateProvider() {
 					body,
 				}),
 			);
-		},
-		onSuccess: () => {
-			invalidateProviderDependents(queryClient);
-		},
-	});
-}
-
-/** Resolves to the links the delete took from rows that stay (empty on 204). */
-export function useDeleteProvider() {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: async (id: string): Promise<DetachedLinks[]> => {
-			const data = unwrap(
-				await apiClient.DELETE("/providers/by-id/{id}", {
-					params: { path: { id } },
-				}),
-			);
-			return data?.detached ?? [];
 		},
 		onSuccess: () => {
 			invalidateProviderDependents(queryClient);

@@ -97,7 +97,7 @@ describe("toLadder", () => {
 		});
 	});
 
-	it("takes its own policy from the binding while the limits read lags", () => {
+	it("takes its own policy from the account while the limits read lags", () => {
 		expect(
 			toLadder(limits([rung(team, "tp"), rung(lane)]), names, true).kind,
 		).toBe("also");

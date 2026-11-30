@@ -1,15 +1,15 @@
+import type { Account } from "@/api/hooks/accounts";
 import type { Policy, PolicySpec } from "@/api/types/policy";
-import type { PolicyBinding } from "@/api/types/policyBinding";
 import type { components } from "@/api/types.gen";
 
 type Owner = components["schemas"]["Owner"];
 
 /**
  * How one account gets a policy a form may change for it alone. An account
- * takes one binding, so a form never adds a second policy:
+ * names one policy, so a form never adds a second:
  *   create: the account has none;
- *   update: its policy is the scope's own and bound to no other account;
- *   copy:   its policy is someone else's (a preset) or other accounts share it.
+ *   update: its policy is the scope's own and no other account names it;
+ *   copy:   its policy is someone else's (a preset) or other accounts name it.
  */
 export type OwnPolicyCase =
 	| { kind: "create" }
@@ -31,25 +31,21 @@ function sameOwner(a: Owner | undefined, b: Owner | undefined): boolean {
 
 export function ownPolicyCase(
 	accountId: string,
-	bindings: readonly PolicyBinding[],
+	accounts: readonly Account[],
 	policies: readonly Policy[],
 	scopeOwner: Owner | undefined,
 ): OwnPolicyCase {
-	const holding = bindings.find((b) =>
-		(b.spec.accountIds ?? []).includes(accountId),
-	);
-	if (!holding) return { kind: "create" };
-	const policy = policies.find((p) => p.metadata.id === holding.spec.policyId);
-	if (!policy) return { kind: "above", policyId: holding.spec.policyId };
-	const bound = new Set(
-		bindings.flatMap((b) =>
-			b.spec.policyId === policy.metadata.id ? (b.spec.accountIds ?? []) : [],
-		),
-	);
-	bound.delete(accountId);
+	const policyId = accounts.find((a) => a.metadata.id === accountId)?.spec
+		.policyId;
+	if (!policyId) return { kind: "create" };
+	const policy = policies.find((p) => p.metadata.id === policyId);
+	if (!policy) return { kind: "above", policyId };
+	const others = accounts.filter(
+		(a) => a.spec.policyId === policyId && a.metadata.id !== accountId,
+	).length;
 	const ownedElsewhere = !sameOwner(policy.metadata.owner, scopeOwner);
-	if (bound.size === 0 && !ownedElsewhere) return { kind: "update", policy };
-	return { kind: "copy", policy, otherAccounts: bound.size, ownedElsewhere };
+	if (others === 0 && !ownedElsewhere) return { kind: "update", policy };
+	return { kind: "copy", policy, otherAccounts: others, ownedElsewhere };
 }
 
 /** One request of the sequence that leaves the account with its changed policy. */

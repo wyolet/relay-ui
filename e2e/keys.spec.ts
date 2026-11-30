@@ -53,17 +53,11 @@ async function keysPage(page: Page) {
 		accounts: [
 			{
 				metadata: { id: "acc-1", name: "builder-lane", displayName: "Builder lane" },
-				spec: { kind: "service" },
+				spec: { kind: "service", policyId: "pol-1" },
 			},
 		],
 		policies: [
 			{ metadata: { id: "pol-1", name: "standard", displayName: "Standard" }, spec: {} },
-		],
-		policyBindings: [
-			{
-				metadata: { id: "pb-1", name: "standard-binding" },
-				spec: { policyId: "pol-1", accountIds: ["acc-1"], enabled: true },
-			},
 		],
 	});
 	await page.route(/\/api\/usage\/summary/, (route) => {

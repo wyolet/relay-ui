@@ -1,18 +1,16 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Bot, Link2, ShieldCheck } from "lucide-react";
 import { CheckAccessButton } from "@/access-review/CheckAccessButton";
+import { AccountPolicy } from "@/account-policy/AccountPolicy";
+import { InheritedPolicies } from "@/account-policy/InheritedPolicies";
+import type { AccountRef } from "@/account-policy/useAccountPolicy";
 import {
-	serviceAccountReferencesQueryOptions,
-	useDeleteServiceAccount,
 	useServiceAccount,
 	useServiceAccountReferences,
 } from "@/api/hooks/serviceAccounts";
 import { displayLabel } from "@/lib/displayLabel";
 import { serviceAccountOwner } from "@/lib/serviceAccountScope";
 import { EraseBodiesButton } from "@/logs/EraseBodiesButton";
-import { AccountPolicy } from "@/policy-bindings/AccountPolicy";
-import { InheritedPolicies } from "@/policy-bindings/InheritedPolicies";
-import type { AccountRef } from "@/policy-bindings/useAccountPolicy";
 import { ServiceAccountRail } from "@/service-accounts/ServiceAccountRail";
 import { useToggleServiceAccountEnabled } from "@/service-accounts/useToggleServiceAccountEnabled";
 import { BackLink } from "@/shared/BackLink";
@@ -32,8 +30,7 @@ export function ServiceAccountDetailView({ name }: { name: string }) {
 	const { setEnabled, isPending: isToggling } =
 		useToggleServiceAccountEnabled();
 	const navigate = useNavigate();
-	const del = useConfirmedDelete(useDeleteServiceAccount(), {
-		references: serviceAccountReferencesQueryOptions,
+	const del = useConfirmedDelete("service-accounts", {
 		noun: "service account",
 		onDeleted: () => void navigate({ to: "/service-accounts" }),
 	});
@@ -121,17 +118,7 @@ export function ServiceAccountDetailView({ name }: { name: string }) {
 				</DetailCard>
 			</DetailWithRail>
 
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-					blocking={del.blocking}
-					checking={del.checking}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

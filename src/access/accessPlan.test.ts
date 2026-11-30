@@ -11,9 +11,9 @@ import {
 	poolLinks,
 	unlinkedPoolIds,
 } from "@/access/accessPlan";
+import type { OwnPolicyCase } from "@/account-policy/ownPolicy";
 import type { AgentAccount } from "@/agents/agentAccounts";
 import type { Policy } from "@/api/types/policy";
-import type { OwnPolicyCase } from "@/policy-bindings/ownPolicy";
 
 function account(id: string, needsShare = false, hostId = "h1"): AgentAccount {
 	return {

@@ -21,7 +21,6 @@ export const RULE_KINDS = [
 	"master-key",
 	"models",
 	"policies",
-	"policy-bindings",
 	"pools",
 	"pricings",
 	"projects",

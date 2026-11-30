@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { isResourceInUse } from "@/api/types/errors";
+import { ApiError } from "@/api/types/errors";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -9,54 +9,38 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { DeleteBlockers } from "@/shared/DeleteBlockers";
-import { blockerKinds, type ReferringKind } from "@/shared/referringKinds";
+import { DeletePlanRows } from "@/shared/DeletePlanRows";
 import { Spinner } from "@/shared/Spinner";
 import { TypedConfirmField } from "@/shared/TypedConfirmField";
+import type { useConfirmedDelete } from "@/shared/useConfirmedDelete";
 
-interface DeleteConfirmProps {
-	resourceName: string;
-	onConfirm: () => void;
-	onCancel: () => void;
-	isPending?: boolean;
-	/** The delete mutation's error; a resource_in_use refusal lists its blockers here. */
-	error?: unknown;
-	/** Extra warning shown above the typed-confirm field. */
-	description?: string;
-	/** What the delete refuses for, from a check before it; the name is asked only once nothing does. */
-	blocking?: readonly ReferringKind[];
-	/** The check before the delete is still out. */
-	checking?: boolean;
-}
-
+/**
+ * The typed-confirm dialog of a {@link useConfirmedDelete} flow, open while it
+ * has a target: relay's plan first, then the name, asked only once nothing
+ * blocks the delete.
+ */
 export function DeleteConfirm({
-	resourceName,
-	onConfirm,
-	onCancel,
-	isPending = false,
-	error,
+	del,
 	description,
-	blocking = [],
-	checking = false,
-}: DeleteConfirmProps) {
+}: {
+	del: ReturnType<typeof useConfirmedDelete>;
+	/** Extra warning shown above the plan. */
+	description?: string;
+}) {
 	const [typed, setTyped] = useState("");
+	const resourceName = del.target?.name ?? "";
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: reset typed value when the dialog targets a different resource
+	// biome-ignore lint/correctness/useExhaustiveDependencies: the typed name confirms one plan of one resource
 	useEffect(() => {
 		setTyped("");
-	}, [resourceName]);
+	}, [resourceName, del.planFingerprint]);
 
-	const matches = typed === resourceName;
-	const kinds =
-		blocking.length > 0
-			? blocking
-			: isResourceInUse(error)
-				? blockerKinds(error.blockers)
-				: [];
-	const askName = !checking && kinds.length === 0;
+	if (!del.target) return null;
+	const { plan, planError, isPending } = del;
+	const askName = plan !== undefined && !plan.blocked;
 
 	return (
-		<Dialog open onOpenChange={(next) => !next && !isPending && onCancel()}>
+		<Dialog open onOpenChange={(next) => !next && !isPending && del.cancel()}>
 			<DialogContent className="sm:max-w-md max-h-[85vh] overflow-y-auto">
 				<DialogHeader>
 					<DialogTitle>Delete "{resourceName}"?</DialogTitle>
@@ -77,17 +61,24 @@ export function DeleteConfirm({
 				{description && (
 					<p className="text-sm text-muted-foreground">{description}</p>
 				)}
-				{checking ? (
+				{del.checking ? (
 					<div
 						role="status"
 						className="flex items-center gap-2 py-2 text-meta text-ink-2"
 					>
 						<Spinner />
-						Checking what uses it
+						Checking what the delete takes
 					</div>
-				) : kinds.length > 0 ? (
-					<DeleteBlockers kinds={kinds} live={blocking.length > 0} />
+				) : planError ? (
+					<p role="alert" className="text-sm text-destructive">
+						{planError instanceof ApiError
+							? planError.body.message
+							: "Couldn't check what the delete takes."}
+					</p>
 				) : (
+					plan && <DeletePlanRows plan={plan} changed={del.changedSinceRead} />
+				)}
+				{askName && (
 					<TypedConfirmField
 						expected={resourceName}
 						value={typed}
@@ -99,7 +90,7 @@ export function DeleteConfirm({
 					<Button
 						type="button"
 						variant="ghost"
-						onClick={onCancel}
+						onClick={del.cancel}
 						disabled={isPending}
 					>
 						Cancel
@@ -107,8 +98,8 @@ export function DeleteConfirm({
 					<Button
 						type="button"
 						variant="destructive"
-						onClick={onConfirm}
-						disabled={!askName || !matches || isPending}
+						onClick={() => void del.confirm()}
+						disabled={!askName || typed !== resourceName || isPending}
 					>
 						{isPending ? "Deleting…" : "Delete"}
 					</Button>

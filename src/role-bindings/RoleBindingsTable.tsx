@@ -3,7 +3,6 @@ import { Plus, ShieldCheck } from "lucide-react";
 import { useProjects } from "@/api/hooks/projects";
 import {
 	type RoleBindingsListParams,
-	useDeleteRoleBinding,
 	useRoleBindingsList,
 } from "@/api/hooks/roleBindings";
 import { useRoles } from "@/api/hooks/roles";
@@ -82,7 +81,7 @@ export function RoleBindingsTable() {
 	const { data: rolesData } = useRoles();
 	const { data: teamsData } = useTeams();
 	const { data: projectsData } = useProjects();
-	const del = useConfirmedDelete(useDeleteRoleBinding(), {
+	const del = useConfirmedDelete("role-bindings", {
 		noun: "role binding",
 	});
 
@@ -283,17 +282,7 @@ export function RoleBindingsTable() {
 					</div>
 				)}
 			</StaleContent>
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-					blocking={del.blocking}
-					checking={del.checking}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

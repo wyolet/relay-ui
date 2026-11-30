@@ -58,6 +58,10 @@ const accounts = [
 		},
 		spec: { kind: "service", holder: { kind: "serviceaccount", id: SERVICE_ACCOUNT } },
 	},
+	{
+		metadata: { id: "acct-other", name: "acct-other", owner: { kind: "project", id: PROJECT } },
+		spec: { kind: "personal" },
+	},
 ];
 
 const ownPolicy = {
@@ -86,13 +90,6 @@ const sharedPolicy = {
 	spec: { enabled: true, poolIds: ["pool-2"], models: [] },
 };
 
-function binding(policyId: string, accountIds: string[]) {
-	return {
-		metadata: { id: `b-${policyId}`, name: `b-${policyId}` },
-		spec: { policyId, accountIds },
-	};
-}
-
 const catalog = {
 	providers: [{ id: "prov-anthropic", name: "anthropic", displayName: "Anthropic" }],
 	hosts: [{ id: "host-anthropic", name: "anthropic", displayName: "Anthropic" }],
@@ -115,7 +112,8 @@ interface Sent {
 
 interface Setup {
 	policies?: unknown[];
-	policyBindings?: unknown[];
+	/** The policy each account names, by account id. */
+	accountPolicies?: Record<string, string>;
 	features?: Record<string, boolean>;
 	/** A write that fails the first time it is sent. */
 	failOnce?: { path: string; status: number; message: string };
@@ -161,13 +159,13 @@ function pseudoLimitsAnswer(body: LimitsBody, pseudo: PseudoSetup, dryRun: boole
 	const models = body.spec?.link?.models;
 	const link = { shared: body.spec?.link?.shared ?? true, ...(models ? { models } : {}) };
 	const policy = { kind: "policy", ...LIMIT_POLICY };
-	const binding = { kind: "policy-binding", id: "pb-1", name: "platform-limits-binding" };
+	const account = { kind: "account", id: "acct-team", name: "acct-team" };
 	return {
 		case: policyCase,
 		policy: LIMIT_POLICY,
 		...(budget ? { budget: { ...limit, link } } : { rateLimit: { ...limit, link } }),
-		created: policyCase === "own" ? [limit] : [limit, policy, binding],
-		...(policyCase === "own" ? { updated: [policy] } : {}),
+		created: policyCase === "own" ? [limit] : [limit, policy],
+		updated: policyCase === "own" ? [policy] : [account],
 		...(budget && pseudo.unpricedModels ? { unpricedModels: pseudo.unpricedModels } : {}),
 		...(pseudo.under ? { under: pseudo.under } : {}),
 		warnings: dryRun ? (pseudo.dryRunWarnings ?? []) : [],
@@ -197,10 +195,12 @@ async function mockLimitApi(page: Page, setup: Setup = {}): Promise<Sent[]> {
 		features: setup.features ?? FLAG_ON,
 		...(pseudo ? { pseudoKinds: ["limits"] } : {}),
 		contexts,
-		accounts,
+		accounts: accounts.map((a) => {
+			const policyId = setup.accountPolicies?.[a.metadata.id];
+			return policyId ? { ...a, spec: { ...a.spec, policyId } } : a;
+		}),
 		serviceAccounts: [serviceAccount],
 		policies,
-		policyBindings: setup.policyBindings ?? [],
 	});
 	await page.route("**/api/catalog/graph**", (route) => route.fulfill({ json: catalog }));
 	await page.route("**/api/**", (route) => {
@@ -278,7 +278,7 @@ async function mockLimitApi(page: Page, setup: Setup = {}): Promise<Sent[]> {
 			});
 		}
 		if (path.startsWith("accounts/")) {
-			return route.fulfill({ json: { binding: {}, previousBindingDeleted: false } });
+			return route.fulfill({ json: { metadata: { id: "acct", name: "acct" }, spec: { kind: "team" } } });
 		}
 		return route.fulfill({
 			json: { ...body, metadata: { id, name: id, ...body.metadata } },
@@ -397,7 +397,7 @@ test.describe("Add a limit", () => {
 	test("a rate limit on the team's own policy keeps what it holds", async ({ page }) => {
 		const sent = await mockLimitApi(page, {
 			policies: [ownPolicy],
-			policyBindings: [binding("p-own", ["acct-team"])],
+			accountPolicies: { "acct-team": "p-own" },
 		});
 		await page.goto(`/limits/add?targetKind=team&id=${TEAM}`);
 		await expect(page.getByText("Policy Platform policy", { exact: true })).toBeVisible();
@@ -436,7 +436,7 @@ test.describe("Add a limit", () => {
 	test("a policy other accounts share is copied for the project", async ({ page }) => {
 		const sent = await mockLimitApi(page, {
 			policies: [sharedPolicy],
-			policyBindings: [binding("p-shared", ["acct-project", "acct-other"])],
+			accountPolicies: { "acct-project": "p-shared", "acct-other": "p-shared" },
 			grants: [{ policy: "search-shared", model: "gemma", host: "ollama" }],
 		});
 		await page.goto(`/limits/add?targetKind=project&id=${PROJECT}`);
@@ -506,7 +506,7 @@ test.describe("Add a limit", () => {
 
 	test("a policy set above the caller offers no fields", async ({ page }) => {
 		const sent = await mockLimitApi(page, {
-			policyBindings: [binding("p-hidden", ["acct-team"])],
+			accountPolicies: { "acct-team": "p-hidden" },
 		});
 		await page.goto(`/limits/add?targetKind=team&id=${TEAM}`);
 		await expect(
@@ -555,11 +555,13 @@ test.describe("Add a limit in one request", () => {
 		await page.getByRole("button", { name: "Day", exact: true }).click();
 		await fillCap(page, "0.01");
 
-		const planned = page.getByRole("list", { name: "What Add limit does" });
-		await expect(planned.getByRole("listitem")).toHaveText([
+		const planned = page.getByRole("region", { name: "What Add limit does" });
+		await expect(planned.getByRole("list", { name: "Makes" }).getByRole("listitem")).toHaveText([
 			/^Budget\s*platform-cap/,
 			/^Policy\s*platform-limits/,
-			/^Policy binding\s*platform-limits-binding/,
+		]);
+		await expect(planned.getByRole("list", { name: "Changes" }).getByRole("listitem")).toHaveText([
+			/^Account\s*acct-team/,
 		]);
 		await expect(page.getByText("Models without a price are refused")).toHaveCount(0);
 		await page.getByRole("button", { name: "Add limit" }).click();

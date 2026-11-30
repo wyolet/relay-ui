@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { accountListQueryOptions } from "@/api/hooks/accounts";
 import { policiesListQueryOptions } from "@/api/hooks/policies";
-import { policyBindingsAllQueryOptions } from "@/api/hooks/policyBindings";
 import { projectsListQueryOptions } from "@/api/hooks/projects";
 import {
 	teamDetailQueryOptions,
@@ -16,7 +15,6 @@ export const Route = createFileRoute("/_authenticated/teams/$name")({
 		const { queryClient } = context;
 		void queryClient.prefetchQuery(projectsListQueryOptions);
 		void queryClient.prefetchQuery(accountListQueryOptions);
-		void queryClient.prefetchQuery(policyBindingsAllQueryOptions);
 		void queryClient.prefetchQuery(policiesListQueryOptions);
 		const team = await queryClient.ensureQueryData(
 			teamDetailQueryOptions(params.name),

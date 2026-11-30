@@ -83,15 +83,7 @@ export function BudgetDetailView({
 
 				{children}
 
-				{del.target && (
-					<DeleteConfirm
-						resourceName={del.target.name}
-						onConfirm={() => void del.confirm()}
-						onCancel={del.cancel}
-						isPending={del.isPending}
-						error={del.error}
-					/>
-				)}
+				<DeleteConfirm del={del} />
 			</div>
 		</div>
 	);

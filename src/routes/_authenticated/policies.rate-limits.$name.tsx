@@ -9,9 +9,7 @@ import { policiesListQueryOptions } from "@/api/hooks/policies";
 import { providersListQueryOptions } from "@/api/hooks/providers";
 import {
 	rateLimitDetailQueryOptions,
-	rateLimitReferencesQueryOptions,
 	rateLimitsListQueryOptions,
-	useDeleteRateLimit,
 	useRateLimit,
 	useUpdateRateLimit,
 } from "@/api/hooks/ratelimits";
@@ -47,8 +45,7 @@ function RateLimitDetailInner() {
 	const { name } = Route.useParams();
 	const navigate = useNavigate({ from: "/policies/rate-limits/$name" });
 	const { data: rateLimit } = useRateLimit(name);
-	const del = useConfirmedDelete(useDeleteRateLimit(), {
-		references: rateLimitReferencesQueryOptions,
+	const del = useConfirmedDelete("rate-limits", {
 		noun: "rate limit",
 		onDeleted: () =>
 			void navigate({ to: "/policies", search: { tab: "ratelimits" } }),
@@ -84,17 +81,7 @@ function RateLimitDetailInner() {
 				deleting={del.isPending}
 				toggling={updateRL.isPending}
 			/>
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-					blocking={del.blocking}
-					checking={del.checking}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

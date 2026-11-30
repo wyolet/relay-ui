@@ -195,7 +195,7 @@ export function useHostKeyForm({
 	// An omitted owner is the caller's own scope.
 	const formOwner = ownerKey(owner ?? { kind: "user" }, userId);
 	const accountLocked = !hostKey && account !== undefined;
-	const accountsList = useUsableAccounts(usableBy, KEY_ACCOUNTS, "binding");
+	const accountsList = useUsableAccounts(usableBy, KEY_ACCOUNTS, "host-key");
 	const [createdAccount, setCreatedAccount] = useState<Account>();
 	// The account made in the dialog is usable before the list's refetch shows it.
 	const justCreated =
@@ -433,7 +433,7 @@ export function useHostKeyForm({
 	const prefetchPicks = useCallback(
 		(scope: string) => {
 			void queryClient.prefetchQuery(
-				usableAccountsQuery(scope, KEY_ACCOUNTS, "binding"),
+				usableAccountsQuery(scope, KEY_ACCOUNTS, "host-key"),
 			);
 			if (hostId) {
 				void queryClient.prefetchQuery(

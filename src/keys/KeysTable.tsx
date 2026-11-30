@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { KeyRound, Plus } from "lucide-react";
-import { useDeleteKey } from "@/api/hooks/keys";
 import { buttonVariants } from "@/components/ui/button";
 import { FilterBar } from "@/filters/FilterBar";
 import { toolbarMainActionClassName } from "@/filters/ToolbarActions";
@@ -15,7 +14,7 @@ import { useConfirmedDelete } from "@/shared/useConfirmedDelete";
 
 export function KeysTable() {
 	const table = useKeysTable();
-	const del = useConfirmedDelete(useDeleteKey(), { noun: "key" });
+	const del = useConfirmedDelete("keys", { noun: "key" });
 
 	return (
 		<div>
@@ -81,17 +80,7 @@ export function KeysTable() {
 					</LineTable>
 				)}
 			</StaleContent>
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-					blocking={del.blocking}
-					checking={del.checking}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

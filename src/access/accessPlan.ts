@@ -1,14 +1,14 @@
 import type { RepresentedPool } from "@/access/accessOptions";
-import { type AccessWrite, accessWrites } from "@/agents/accessWrites";
-import type { AgentAccount } from "@/agents/agentAccounts";
-import type { PolicySpec } from "@/api/types/policy";
-import { displayLabel } from "@/lib/displayLabel";
 import {
 	type OwnPolicyCase,
 	type OwnPolicyWrite,
 	ownPolicyWrites,
 	POLICY_SET_ABOVE_LINE,
-} from "@/policy-bindings/ownPolicy";
+} from "@/account-policy/ownPolicy";
+import { type AccessWrite, accessWrites } from "@/agents/accessWrites";
+import type { AgentAccount } from "@/agents/agentAccounts";
+import type { PolicySpec } from "@/api/types/policy";
+import { displayLabel } from "@/lib/displayLabel";
 
 /** The whole access a target is given. */
 export interface AccessAnswers {

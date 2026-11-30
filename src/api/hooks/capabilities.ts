@@ -17,7 +17,6 @@ export type Capability =
 	| "groups"
 	| "roles"
 	| "role-bindings"
-	| "policy-bindings"
 	| "users"
 	| "audit";
 
@@ -58,12 +57,6 @@ const PROBE: Record<Capability, () => Promise<unknown>> = {
 	"role-bindings": async () =>
 		unwrap(
 			await apiClient.GET("/role-bindings", {
-				params: { query: { limit: 1 } },
-			}),
-		),
-	"policy-bindings": async () =>
-		unwrap(
-			await apiClient.GET("/policy-bindings", {
 				params: { query: { limit: 1 } },
 			}),
 		),

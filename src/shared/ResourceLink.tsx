@@ -107,17 +107,6 @@ export function ResourceLink({
 					{children}
 				</Link>
 			);
-		case "policy-binding":
-			return (
-				<Link
-					to="/policy-bindings/$name"
-					params={params}
-					className={LINK}
-					target={target}
-				>
-					{children}
-				</Link>
-			);
 		case "team":
 			return (
 				<Link

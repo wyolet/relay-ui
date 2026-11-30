@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Globe, ShieldCheck, Users } from "lucide-react";
-import { useDeleteRoleBinding, useRoleBinding } from "@/api/hooks/roleBindings";
+import { useRoleBinding } from "@/api/hooks/roleBindings";
 import { useRoles } from "@/api/hooks/roles";
 import { displayLabel } from "@/lib/displayLabel";
 import { OwnerLink } from "@/projects/OwnerLink";
@@ -19,7 +19,7 @@ export function RoleBindingDetailView({ name }: { name: string }) {
 	const { data: binding } = useRoleBinding(name);
 	const { data: rolesData } = useRoles();
 	const navigate = useNavigate();
-	const del = useConfirmedDelete(useDeleteRoleBinding(), {
+	const del = useConfirmedDelete("role-bindings", {
 		noun: "role binding",
 		onDeleted: () =>
 			void navigate({ to: "/users", search: { tab: "role-bindings" } }),
@@ -114,17 +114,7 @@ export function RoleBindingDetailView({ name }: { name: string }) {
 					)}
 				</DetailCard>
 
-				{del.target && (
-					<DeleteConfirm
-						resourceName={del.target.name}
-						onConfirm={() => void del.confirm()}
-						onCancel={del.cancel}
-						isPending={del.isPending}
-						error={del.error}
-						blocking={del.blocking}
-						checking={del.checking}
-					/>
-				)}
+				<DeleteConfirm del={del} />
 			</div>
 		</div>
 	);

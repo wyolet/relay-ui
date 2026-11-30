@@ -1,16 +1,9 @@
 import { useState } from "react";
-import type { Account } from "@/api/hooks/accounts";
-import { useSetAccountPolicy } from "@/api/hooks/policyBindings";
-import type { PolicyBinding } from "@/api/types/policyBinding";
+import { DETACH_DESCRIPTION } from "@/account-policy/attachPolicy";
+import { type Account, useSetAccountPolicy } from "@/api/hooks/accounts";
 import { useSaveErrorToast } from "@/hooks/useSaveErrorToast";
 import { useScopeCaller } from "@/hooks/useScopeCaller";
-import { displayLabel } from "@/lib/displayLabel";
 import { administersOwner } from "@/lib/ownership";
-import {
-	type AttachEntity,
-	attachWriteOwners,
-	detachDescription,
-} from "@/policy-bindings/attachPolicy";
 import { confirm } from "@/shared/ConfirmDialog";
 import { toast } from "@/shared/Toast";
 
@@ -19,14 +12,12 @@ import { toast } from "@/shared/Toast";
  * The buttons follow the caller's admin scopes; the server has the last word.
  */
 export function useAccountPolicyActions({
-	entity,
+	entityLabel,
 	account,
-	binding,
 	policyLabel,
 }: {
-	entity: AttachEntity;
+	entityLabel: string;
 	account: Account;
-	binding: PolicyBinding | undefined;
 	policyLabel: string;
 }) {
 	const caller = useScopeCaller();
@@ -35,22 +26,13 @@ export function useAccountPolicyActions({
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [detaching, setDetaching] = useState(false);
 	const accountId = account.metadata.id ?? "";
-
-	const canAttach = attachWriteOwners(entity, binding).every((o) =>
-		administersOwner(o, caller),
-	);
-	const canDetach =
-		binding !== undefined && administersOwner(binding.metadata.owner, caller);
+	const hasPolicy = Boolean(account.spec.policyId);
+	const canWrite = administersOwner(account.metadata.owner, caller);
 
 	async function detach() {
-		if (!binding) return;
 		const ok = await confirm({
-			title: `Detach "${policyLabel}" from ${entity.label}?`,
-			description: detachDescription(
-				binding,
-				displayLabel(binding.metadata),
-				accountId,
-			),
+			title: `Detach "${policyLabel}" from ${entityLabel}?`,
+			description: DETACH_DESCRIPTION,
 			confirmLabel: "Detach",
 			danger: true,
 		});
@@ -61,7 +43,7 @@ export function useAccountPolicyActions({
 				accountRef: accountId,
 				policyId: null,
 			});
-			toast("success", `Detached "${policyLabel}" from ${entity.label}.`);
+			toast("success", `Detached "${policyLabel}" from ${entityLabel}.`);
 		} catch (err) {
 			toastSaveError(err, "Failed to detach the policy.");
 		} finally {
@@ -70,8 +52,9 @@ export function useAccountPolicyActions({
 	}
 
 	return {
-		canAttach,
-		canDetach,
+		canAttach: canWrite,
+		canDetach: canWrite && hasPolicy,
+		hasPolicy,
 		dialogOpen,
 		openDialog: () => setDialogOpen(true),
 		closeDialog: () => setDialogOpen(false),

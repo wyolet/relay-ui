@@ -1,8 +1,7 @@
 import { useMemo } from "react";
-import { usePolicyBindingsOf } from "@/api/hooks/policyBindings";
+import { useAccountsUsingPolicy } from "@/api/hooks/accounts";
 import { useDraftReachQuery } from "@/api/hooks/reachable";
 import {
-	boundAccountIds,
 	type DraftReachView,
 	draftReachRequest,
 	draftReachView,
@@ -14,7 +13,7 @@ const NO_WARNINGS: ReadonlyMap<string, readonly string[]> = new Map();
 /**
  * What a policy being drafted would reach: `owner` is its scope as `kind:id`
  * (or `system`), `entries` its picked model refs. An edited policy (`policyId`)
- * is read as the policy of the first account bound to it, since a share held
+ * is read as the policy of the first account naming it, since a share held
  * for one account serves only that account's lane. Never suspends; while the
  * read is out or failed the picker keeps the whole catalog and says why.
  */
@@ -31,10 +30,12 @@ export function useDraftReach({
 	poolIds: readonly string[];
 	entries: readonly string[];
 }): DraftReachView & { warnings: ReadonlyMap<string, readonly string[]> } {
-	const bindings = usePolicyBindingsOf(policyId);
-	const accountPending = Boolean(policyId) && bindings.isPending;
+	const accounts = useAccountsUsingPolicy(policyId);
+	const accountPending = Boolean(policyId) && accounts.isPending;
 	const bound = policyId
-		? boundAccountIds(bindings.data?.items ?? [], policyId)
+		? (accounts.data?.items ?? []).flatMap((a) =>
+				a.metadata.id ? [a.metadata.id] : [],
+			)
 		: [];
 	const request = accountPending
 		? undefined

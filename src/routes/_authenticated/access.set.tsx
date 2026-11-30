@@ -7,7 +7,6 @@ import { SetAccess } from "@/access/SetAccess";
 import { catalogGraphQueryOptions } from "@/api/hooks/catalog";
 import { hostsListQueryOptions } from "@/api/hooks/hosts";
 import { policiesListQueryOptions } from "@/api/hooks/policies";
-import { policyBindingsAllQueryOptions } from "@/api/hooks/policyBindings";
 import { poolListQueryOptions } from "@/api/hooks/pools";
 import { feature, pseudoKind } from "@/api/runtimeConfig";
 import { SHORTCUT_FLAGS } from "@/lib/shortcutFlags";
@@ -31,7 +30,6 @@ export const Route = createFileRoute("/_authenticated/access/set")({
 		// On the one-request path relay's dry run reads the target's policy instead.
 		if (!pseudoKind(ACCESS_KIND)) {
 			void queryClient.prefetchQuery(policiesListQueryOptions);
-			void queryClient.prefetchQuery(policyBindingsAllQueryOptions);
 			void queryClient.prefetchQuery(poolListQueryOptions);
 		}
 		void queryClient.prefetchQuery(hostsListQueryOptions);

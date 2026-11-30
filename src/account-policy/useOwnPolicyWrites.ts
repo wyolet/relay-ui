@@ -1,18 +1,18 @@
+import type {
+	OwnPolicyCase,
+	OwnPolicyWrite,
+	PolicySpecChange,
+} from "@/account-policy/ownPolicy";
+import { useSetAccountPolicy } from "@/api/hooks/accounts";
 import {
 	useCreatePolicy,
 	useDuplicatePolicy,
 	useUpdatePolicy,
 } from "@/api/hooks/policies";
-import { useSetAccountPolicy } from "@/api/hooks/policyBindings";
 import type { Policy } from "@/api/types/policy";
 import type { components } from "@/api/types.gen";
 import { required } from "@/lib/required";
 import { slugWithSuffix } from "@/lib/slug";
-import type {
-	OwnPolicyCase,
-	OwnPolicyWrite,
-	PolicySpecChange,
-} from "@/policy-bindings/ownPolicy";
 
 type Owner = components["schemas"]["Owner"];
 

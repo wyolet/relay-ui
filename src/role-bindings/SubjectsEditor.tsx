@@ -15,9 +15,6 @@ import {
 } from "@/components/ui/select";
 import { displayLabel } from "@/lib/displayLabel";
 
-// Subjects are shaped the same for role and policy bindings — the server shares
-// one Subject type between them, so the editor is shared here too.
-
 export type SubjectKind = "user" | "group" | "serviceaccount";
 
 /** `id` keys the rows while the identifier is still being typed. */
