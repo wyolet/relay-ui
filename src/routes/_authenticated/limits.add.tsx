@@ -6,6 +6,7 @@ import { feature } from "@/api/runtimeConfig";
 import { SHORTCUT_FLAGS } from "@/lib/shortcutFlags";
 import { AddLimit } from "@/limits/AddLimit";
 import { PageLoader } from "@/shared/Spinner";
+import { useTargetPicking } from "@/shortcuts/useTargetPicking";
 
 // `kind` would clash with the audit page's array-valued search key.
 const searchSchema = z.object({
@@ -14,6 +15,7 @@ const searchSchema = z.object({
 		.optional()
 		.catch(undefined),
 	id: z.string().optional().catch(undefined),
+	pick: z.boolean().optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/_authenticated/limits/add")({
@@ -30,10 +32,11 @@ export const Route = createFileRoute("/_authenticated/limits/add")({
 });
 
 function AddLimitPage() {
-	const { targetKind, id } = Route.useSearch();
+	const search = Route.useSearch();
+	const picking = useTargetPicking("/limits/add", search);
 	return (
 		<Suspense fallback={<PageLoader />}>
-			<AddLimit kind={targetKind} id={id ?? ""} />
+			<AddLimit kind={search.targetKind} id={search.id} picking={picking} />
 		</Suspense>
 	);
 }

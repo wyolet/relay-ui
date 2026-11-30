@@ -1,10 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import type { ServiceAccount } from "@/api/types/serviceAccount";
-import {
-	type AgentUsage,
-	agentRows,
-	workspaceAgents,
-} from "@/dashboard/agentRows";
+import { agentRows, workspaceAgents } from "@/dashboard/agentRows";
+import type { SpendUsage } from "@/dashboard/spendRank";
 
 const sa = (
 	id: string,
@@ -62,7 +59,7 @@ describe("workspaceAgents", () => {
 
 describe("agentRows", () => {
 	it("ranks by spend, then requests, then name, and names the owner", () => {
-		const usage: AgentUsage[] = [
+		const usage: SpendUsage[] = [
 			{
 				key: "c",
 				requests: 5,

@@ -2,6 +2,13 @@ import type { HostKeyHealth } from "@/api/hooks/hostkeys";
 
 export type KeyHealthTone = "ok" | "warn" | "alert" | "muted";
 
+export const KEY_HEALTH_TONE_CLASS: Record<KeyHealthTone, string> = {
+	ok: "text-success",
+	warn: "text-warning",
+	alert: "text-destructive",
+	muted: "text-muted-foreground",
+};
+
 export interface KeyHealthView {
 	label: string;
 	tone: KeyHealthTone;
