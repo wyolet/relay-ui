@@ -72,6 +72,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/accounts/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this account
+         * @description Answers what POST /accounts/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the account, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_account_delete_plan"];
+        put?: never;
+        /**
+         * Delete this account by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the account and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_account_delete_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts/by-id/{id}/detach": {
         parameters: {
             query?: never;
@@ -504,6 +528,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/budgets/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this budget
+         * @description Answers what POST /budgets/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the budget, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_budget_delete_plan"];
+        put?: never;
+        /**
+         * Delete this budget by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the budget and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_budget_delete_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/budgets/by-id/{id}/detach": {
         parameters: {
             query?: never;
@@ -792,6 +840,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this group
+         * @description Answers what POST /groups/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the group, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_group_delete_plan"];
+        put?: never;
+        /**
+         * Delete this group by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the group and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_group_delete_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/by-id/{id}/detach": {
         parameters: {
             query?: never;
@@ -920,6 +992,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/host-bindings/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this host-binding
+         * @description Answers what POST /host-bindings/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the host-binding, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_host-binding_delete_plan"];
+        put?: never;
+        /**
+         * Delete this host-binding by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the host-binding and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_host-binding_delete_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/host-bindings/{ref}": {
         parameters: {
             query?: never;
@@ -983,6 +1079,30 @@ export interface paths {
          * @description Deletes the host-key. Answers 204, or 200 with {"detached": [...]} grouped like blockers when the delete took links from rows that stay: a policy that loses a rate limit or budget, or narrows to the pools and credentials it still links. While other rows still reference it, answers 409 resource_in_use with the blockers.
          */
         delete: operations["delete_host-key"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/host-keys/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this host-key
+         * @description Answers what POST /host-keys/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the host-key, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_host-key_delete_plan"];
+        put?: never;
+        /**
+         * Delete this host-key by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the host-key and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_host-key_delete_plan"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1176,6 +1296,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/hosts/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this host
+         * @description Answers what POST /hosts/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the host, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_host_delete_plan"];
+        put?: never;
+        /**
+         * Delete this host by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the host and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_host_delete_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/hosts/by-id/{id}/detach": {
         parameters: {
             query?: never;
@@ -1339,6 +1483,30 @@ export interface paths {
          * @description Deletes the key. Answers 204, or 200 with {"detached": [...]} grouped like blockers when the delete took links from rows that stay: a policy that loses a rate limit or budget, or narrows to the pools and credentials it still links. While other rows still reference it, answers 409 resource_in_use with the blockers.
          */
         delete: operations["delete_key"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/keys/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this key
+         * @description Answers what POST /keys/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the key, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_key_delete_plan"];
+        put?: never;
+        /**
+         * Delete this key by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the key and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_key_delete_plan"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1616,6 +1784,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/models/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this model
+         * @description Answers what POST /models/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the model, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_model_delete_plan"];
+        put?: never;
+        /**
+         * Delete this model by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the model and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_model_delete_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/models/by-id/{id}/detach": {
         parameters: {
             query?: never;
@@ -1827,6 +2019,30 @@ export interface paths {
          * @description Deletes the policy. Answers 204, or 200 with {"detached": [...]} grouped like blockers when the delete took links from rows that stay: a policy that loses a rate limit or budget, or narrows to the pools and credentials it still links. While other rows still reference it, answers 409 resource_in_use with the blockers.
          */
         delete: operations["delete_policy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/policies/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this policy
+         * @description Answers what POST /policies/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the policy, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_policy_delete_plan"];
+        put?: never;
+        /**
+         * Delete this policy by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the policy and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_policy_delete_plan"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2060,6 +2276,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pools/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this pool
+         * @description Answers what POST /pools/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the pool, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_pool_delete_plan"];
+        put?: never;
+        /**
+         * Delete this pool by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the pool and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_pool_delete_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pools/by-id/{id}/detach": {
         parameters: {
             query?: never;
@@ -2208,6 +2448,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pricings/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this pricing
+         * @description Answers what POST /pricings/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the pricing, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_pricing_delete_plan"];
+        put?: never;
+        /**
+         * Delete this pricing by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the pricing and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_pricing_delete_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pricings/by-id/{id}/detach": {
         parameters: {
             query?: never;
@@ -2316,6 +2580,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this project
+         * @description Answers what POST /projects/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the project, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_project_delete_plan"];
+        put?: never;
+        /**
+         * Delete this project by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the project and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_project_delete_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/by-id/{id}/detach": {
         parameters: {
             query?: never;
@@ -2419,6 +2707,30 @@ export interface paths {
          * @description Deletes the provider. Answers 204, or 200 with {"detached": [...]} grouped like blockers when the delete took links from rows that stay: a policy that loses a rate limit or budget, or narrows to the pools and credentials it still links. While other rows still reference it, answers 409 resource_in_use with the blockers.
          */
         delete: operations["delete_provider"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/providers/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this provider
+         * @description Answers what POST /providers/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the provider, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_provider_delete_plan"];
+        put?: never;
+        /**
+         * Delete this provider by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the provider and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_provider_delete_plan"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2632,6 +2944,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/rate-limits/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this rate-limit
+         * @description Answers what POST /rate-limits/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the rate-limit, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_rate-limit_delete_plan"];
+        put?: never;
+        /**
+         * Delete this rate-limit by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the rate-limit and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_rate-limit_delete_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/rate-limits/by-id/{id}/detach": {
         parameters: {
             query?: never;
@@ -2780,6 +3116,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/role-bindings/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this role-binding
+         * @description Answers what POST /role-bindings/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the role-binding, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_role-binding_delete_plan"];
+        put?: never;
+        /**
+         * Delete this role-binding by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the role-binding and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_role-binding_delete_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/role-bindings/{ref}": {
         parameters: {
             query?: never;
@@ -2843,6 +3203,30 @@ export interface paths {
          * @description Deletes the role. Answers 204, or 200 with {"detached": [...]} grouped like blockers when the delete took links from rows that stay: a policy that loses a rate limit or budget, or narrows to the pools and credentials it still links. While other rows still reference it, answers 409 resource_in_use with the blockers.
          */
         delete: operations["delete_role"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/roles/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this role
+         * @description Answers what POST /roles/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the role, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_role_delete_plan"];
+        put?: never;
+        /**
+         * Delete this role by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the role and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_role_delete_plan"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3095,6 +3479,30 @@ export interface paths {
          * @description Deletes the service-account. Answers 204, or 200 with {"detached": [...]} grouped like blockers when the delete took links from rows that stay: a policy that loses a rate limit or budget, or narrows to the pools and credentials it still links. While other rows still reference it, answers 409 resource_in_use with the blockers.
          */
         delete: operations["delete_service-account"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/service-accounts/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this service-account
+         * @description Answers what POST /service-accounts/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the service-account, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_service-account_delete_plan"];
+        put?: never;
+        /**
+         * Delete this service-account by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the service-account and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_service-account_delete_plan"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3627,6 +4035,30 @@ export interface paths {
          * @description Deletes the team. Answers 204, or 200 with {"detached": [...]} grouped like blockers when the delete took links from rows that stay: a policy that loses a rate limit or budget, or narrows to the pools and credentials it still links. While other rows still reference it, answers 409 resource_in_use with the blockers.
          */
         delete: operations["delete_team"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/by-id/{id}/delete-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan the delete of this team
+         * @description Answers what POST /teams/by-id/{id}/delete-plan with this fingerprint would do: the rows it deletes with the team, the rows that stay and lose a reference, and the blocks that refuse it. Writes nothing. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        get: operations["get_team_delete_plan"];
+        put?: never;
+        /**
+         * Delete this team by its delete plan
+         * @description In one transaction, computes the plan GET …/delete-plan answers again and, while its fingerprint is the one sent and it has no blocks, edits every row in changes, deletes the team and every row in deletes, and answers the plan as applied. Otherwise answers 409 with the plan as it is now and deletes nothing. Each row deleted or changed is audited as its own delete or update, under this request. A row the caller may not see answers 404; one they may not delete, the answer its delete would give.
+         */
+        post: operations["apply_team_delete_plan"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4711,6 +5143,96 @@ export interface components {
             name: string;
             /** @description Why the row stays: edited, overlay, named by policy <name>, referenced by <kind> <name> (kept when that row stays detached too), traffic since <time>, or usage unknown: <why>. */
             reason?: string;
+        };
+        DeletePlan: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/DeletePlan.json
+             */
+            readonly $schema?: string;
+            /** @description Rows the delete would leave broken or may not touch, that the caller may see. The delete is refused while any block exists, hidden ones included. */
+            blocks: components["schemas"]["DeletePlanBlock"][] | null;
+            /**
+             * Format: int64
+             * @description Blocks on rows the caller may not see: counted, not named.
+             */
+            blocksHidden: number;
+            /** @description Rows that stay and lose a reference to a deleted row, that the caller may see. */
+            changes: components["schemas"]["DeletePlanChange"][] | null;
+            /**
+             * Format: int64
+             * @description Rows changed that the caller may not see: counted, not named.
+             */
+            changesHidden: number;
+            /** @description Rows deleted with the target that the caller may see, besides the implicit ones. */
+            deletes: components["schemas"]["DeletePlanDelete"][] | null;
+            /**
+             * Format: int64
+             * @description Rows deleted with the target that the caller may not see: counted, not named.
+             */
+            deletesHidden: number;
+            /** @description sha256 over every row deleted and changed (kind, id, resource version, action) and every block, hidden ones included. Send it to POST …/delete-plan to apply this plan. */
+            fingerprint: string;
+            /**
+             * Format: int64
+             * @description Rows relay keeps for a deleted team, project or service account, such as its own account and with it that account's policy link, deleted with it and not listed.
+             */
+            implicit: number;
+            /** @description The row the plan deletes. */
+            target: components["schemas"]["DeletePlanRef"];
+        };
+        DeletePlanBlock: {
+            /** @description The field on the row that names the target. */
+            field: string;
+            /** @description Id of the row; a settings section's name. */
+            id: string;
+            /** @description Kind of the row, as an API singular, or settings. */
+            kind: string;
+            /** @description Slug of the row. */
+            name: string;
+            /**
+             * @description uses_policy: an account names a deleted policy. links_budget, links_rate_limit, links_pool: a policy links a deleted budget, rate limit or pool; remove the link from the policy first. names_secret: a settings section names a deleted host key's stored secret. required_reference: the row means nothing without the deleted row. last_entry: the deleted row is the last entry of a list the row needs. not_permitted: the caller may not delete or update the row, which the delete would.
+             * @enum {string}
+             */
+            reason: "uses_policy" | "links_budget" | "links_rate_limit" | "links_pool" | "names_secret" | "required_reference" | "last_entry" | "not_permitted";
+            /** @description The deleted row the block points at; it may be deep in what the delete takes. */
+            target: components["schemas"]["DeletePlanRef"];
+        };
+        DeletePlanChange: {
+            /**
+             * @description drops_entry: the list loses the entries naming deleted rows. clears_field: the field is emptied. moves_account: a relay key whose account was a deleted share moves to its principal's own account.
+             * @enum {string}
+             */
+            change: "drops_entry" | "clears_field" | "moves_account";
+            /** @description The field that changes. */
+            field: string;
+            /** @description Id of the row. */
+            id: string;
+            /** @description Kind of the row, as an API singular. */
+            kind: string;
+            /** @description Slug of the row. */
+            name: string;
+        };
+        DeletePlanDelete: {
+            /** @description Id of the row. */
+            id: string;
+            /** @description Kind of the row, as an API singular. */
+            kind: string;
+            /** @description Slug of the row. */
+            name: string;
+            /** @description The row is a share of a deleted account received by a scope the delete leaves: that scope loses access. */
+            otherScope: boolean;
+            /** @description Field on the row that points at the deleted row it goes with, such as metadata.owner.id or spec.principal.id. */
+            via: string;
+        };
+        DeletePlanRef: {
+            /** @description Id of the row; empty on a block's target the caller may not see. */
+            id?: string;
+            /** @description Kind of the row, as an API singular. */
+            kind: string;
+            /** @description Slug of the row. */
+            name?: string;
         };
         DeprecationView: {
             /** @description Id of the replacement model. */
@@ -7924,6 +8446,16 @@ export interface components {
             /** @description Who to check. Omit to check yourself; anyone else takes an admin. */
             subject?: components["schemas"]["reviewSubjectInput"];
         };
+        applyDeletePlanInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/applyDeletePlanInputBody.json
+             */
+            readonly $schema?: string;
+            /** @description The fingerprint GET …/delete-plan answered. */
+            fingerprint: string;
+        };
         applyOutputBody: {
             /**
              * Format: uri
@@ -8219,6 +8751,18 @@ export interface components {
             readonly $schema?: string;
             /** @description Links the delete took from rows that stay, grouped like blockers: a policy that lost a rate limit or budget, or narrowed to the pools and credentials it still links. */
             detached: components["schemas"]["blockerGroup"][] | null;
+        };
+        deletePlanConflictBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/deletePlanConflictBody.json
+             */
+            readonly $schema?: string;
+            /** @description The error. code delete_plan_changed: the plan is no longer the one the fingerprint names. resource_in_use: the plan has blocks. conflict: another change touched the same rows at the same time; read the plan again. managed_by_source: a provisioning source owns a row the delete would remove. Nothing was deleted. */
+            error: components["schemas"]["APIErrorBody"];
+            /** @description With delete_plan_changed or resource_in_use: the plan as it is now. */
+            plan?: components["schemas"]["DeletePlan"];
         };
         detachOutputBody: {
             /**
@@ -9612,6 +10156,155 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["conflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    get_account_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    apply_account_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
                 };
             };
             /** @description The request does not match the schema; error.details lists each failing field. */
@@ -11320,6 +12013,155 @@ export interface operations {
             };
         };
     };
+    get_budget_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    apply_budget_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
     detach_budget: {
         parameters: {
             query?: never;
@@ -12417,6 +13259,155 @@ export interface operations {
             };
         };
     };
+    get_group_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    apply_group_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
     detach_group: {
         parameters: {
             query?: never;
@@ -12962,6 +13953,155 @@ export interface operations {
             };
         };
     };
+    "get_host-binding_delete_plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    "apply_host-binding_delete_plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
     "get_host-binding": {
         parameters: {
             query?: never;
@@ -13355,6 +14495,155 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["conflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    "get_host-key_delete_plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    "apply_host-key_delete_plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
                 };
             };
             /** @description The request does not match the schema; error.details lists each failing field. */
@@ -14179,6 +15468,155 @@ export interface operations {
             };
         };
     };
+    get_host_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    apply_host_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
     detach_host: {
         parameters: {
             query?: never;
@@ -14853,6 +16291,155 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["conflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    get_key_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    apply_key_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
                 };
             };
             /** @description The request does not match the schema; error.details lists each failing field. */
@@ -16028,6 +17615,155 @@ export interface operations {
             };
         };
     };
+    get_model_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    apply_model_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
     detach_model: {
         parameters: {
             query?: never;
@@ -17009,6 +18745,155 @@ export interface operations {
             };
         };
     };
+    get_policy_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    apply_policy_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
     detach_policy: {
         parameters: {
             query?: never;
@@ -17937,6 +19822,155 @@ export interface operations {
             };
         };
     };
+    get_pool_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    apply_pool_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
     detach_pool: {
         parameters: {
             query?: never;
@@ -18582,6 +20616,155 @@ export interface operations {
             };
         };
     };
+    get_pricing_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    apply_pricing_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
     detach_pricing: {
         parameters: {
             query?: never;
@@ -19062,6 +21245,155 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["conflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    get_project_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    apply_project_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
                 };
             };
             /** @description The request does not match the schema; error.details lists each failing field. */
@@ -19570,6 +21902,155 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["conflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    get_provider_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    apply_provider_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
                 };
             };
             /** @description The request does not match the schema; error.details lists each failing field. */
@@ -20648,6 +23129,155 @@ export interface operations {
             };
         };
     };
+    "get_rate-limit_delete_plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    "apply_rate-limit_delete_plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
     "detach_rate-limit": {
         parameters: {
             query?: never;
@@ -21271,6 +23901,155 @@ export interface operations {
             };
         };
     };
+    "get_role-binding_delete_plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    "apply_role-binding_delete_plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
     "get_role-binding": {
         parameters: {
             query?: never;
@@ -21631,6 +24410,155 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["conflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    get_role_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    apply_role_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
                 };
             };
             /** @description The request does not match the schema; error.details lists each failing field. */
@@ -22743,6 +25671,155 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["conflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    "get_service-account_delete_plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    "apply_service-account_delete_plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
                 };
             };
             /** @description The request does not match the schema; error.details lists each failing field. */
@@ -25031,6 +28108,155 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["conflictBody"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    get_team_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    apply_team_delete_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id (UUIDv7). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["applyDeletePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletePlan"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description Authenticated, but a role, a governance setting or a scope rule does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The plan changed or has blocks, or another change raced it; nothing was deleted. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deletePlanConflictBody"];
                 };
             };
             /** @description The request does not match the schema; error.details lists each failing field. */

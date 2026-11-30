@@ -7,7 +7,6 @@ import {
 } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
 import { keepAcrossScopes, usableList } from "@/api/hooks/usableList";
-import type { DetachedLinks } from "@/api/types/errors";
 import type { components, operations } from "@/api/types.gen";
 import { unwrap } from "@/api/unwrap";
 import type { UsableList } from "@/lib/workContext";
@@ -188,22 +187,6 @@ export function useUpdateAccount() {
 					body,
 				}),
 			),
-		onSuccess: () => invalidateAccountDependents(queryClient),
-	});
-}
-
-/** Resolves to the links the delete took from rows that stay (empty on 204). */
-export function useDeleteAccount() {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: async (id: string): Promise<DetachedLinks[]> => {
-			const data = unwrap(
-				await apiClient.DELETE("/accounts/by-id/{id}", {
-					params: { path: { id } },
-				}),
-			);
-			return data?.detached ?? [];
-		},
 		onSuccess: () => invalidateAccountDependents(queryClient),
 	});
 }

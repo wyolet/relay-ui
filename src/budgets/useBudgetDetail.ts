@@ -1,8 +1,4 @@
-import {
-	budgetReferencesQueryOptions,
-	useBudget,
-	useDeleteBudget,
-} from "@/api/hooks/budgets";
+import { useBudget } from "@/api/hooks/budgets";
 import { DEFAULT_MODE, DEFAULT_PERIOD } from "@/budgets/budgetFormat";
 import { displayLabel } from "@/lib/displayLabel";
 import { useConfirmedDelete } from "@/shared/useConfirmedDelete";
@@ -15,8 +11,7 @@ export function useBudgetDetail({
 	onDeleted: () => void;
 }) {
 	const { data: budget } = useBudget(name);
-	const del = useConfirmedDelete(useDeleteBudget(), {
-		references: budgetReferencesQueryOptions,
+	const del = useConfirmedDelete("budgets", {
 		noun: "budget",
 		onDeleted,
 	});

@@ -4,8 +4,6 @@ import { hostsListQueryOptions } from "@/api/hooks/hosts";
 import { modelsListQueryOptions } from "@/api/hooks/models";
 import {
 	pricingDetailQueryOptions,
-	pricingReferencesQueryOptions,
-	useDeletePricing,
 	usePricing,
 	useUpdatePricing,
 } from "@/api/hooks/pricings";
@@ -35,8 +33,7 @@ function PricingDetailInner() {
 	const { name } = Route.useParams();
 	const navigate = useNavigate({ from: "/pricing/$name" });
 	const { data: pricing } = usePricing(name);
-	const del = useConfirmedDelete(useDeletePricing(), {
-		references: pricingReferencesQueryOptions,
+	const del = useConfirmedDelete("pricings", {
 		noun: "pricing",
 		onDeleted: () => void navigate({ to: "/pricing" }),
 	});
@@ -71,17 +68,7 @@ function PricingDetailInner() {
 				deleting={del.isPending}
 				toggling={updatePricing.isPending}
 			/>
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-					blocking={del.blocking}
-					checking={del.checking}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

@@ -1,11 +1,6 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Plus, Users } from "lucide-react";
-import {
-	type GroupsListParams,
-	groupReferencesQueryOptions,
-	useDeleteGroup,
-	useGroupsList,
-} from "@/api/hooks/groups";
+import { type GroupsListParams, useGroupsList } from "@/api/hooks/groups";
 import { buttonVariants } from "@/components/ui/button";
 import { FilterBar } from "@/filters/FilterBar";
 import { toolbarMainActionClassName } from "@/filters/ToolbarActions";
@@ -61,8 +56,7 @@ export function GroupsTable() {
 	const live = useSearch({ from: "/_authenticated/users/" });
 	const { search, isStale } = useDeferredSearch(live);
 	const { data } = useGroupsList(toGroupsParams(search));
-	const del = useConfirmedDelete(useDeleteGroup(), {
-		references: groupReferencesQueryOptions,
+	const del = useConfirmedDelete("groups", {
 		noun: "group",
 	});
 	const { setEnabled } = useToggleGroupEnabled();
@@ -206,17 +200,7 @@ export function GroupsTable() {
 					</div>
 				)}
 			</StaleContent>
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-					blocking={del.blocking}
-					checking={del.checking}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

@@ -216,6 +216,9 @@ export async function mockApi(page: Page, graph: MockGraph): Promise<void> {
 		const [collection = "", ...rest] = path.split("/");
 		const key = GRAPH_COLLECTIONS[collection];
 		const items = (key ? (graph[key] ?? []) : []) as Resource[];
+		if (rest[0] === "by-id" && rest[2] === "delete-plan") {
+			return fulfillJson(route, emptyDeletePlan(collection, rest[1] ?? ""));
+		}
 		if (rest[0] === "by-id" && rest[2] === "references") {
 			return fulfillJson(route, { items: [] });
 		}
@@ -243,6 +246,21 @@ export async function mockApi(page: Page, graph: MockGraph): Promise<void> {
 		}
 		return fulfillJson(route, NOT_FOUND, 404);
 	});
+}
+
+/** Relay's plan for a delete that takes nothing else and nothing blocks. */
+export function emptyDeletePlan(plural: string, id: string) {
+	return {
+		target: { kind: plural.replace(/s$/, ""), id, name: id },
+		deletes: [],
+		deletesHidden: 0,
+		changes: [],
+		changesHidden: 0,
+		blocks: [],
+		blocksHidden: 0,
+		implicit: 0,
+		fingerprint: `sha256:${plural}-${id}`,
+	};
 }
 
 /** whoami answers 401, as it does for a browser with no session. Call after

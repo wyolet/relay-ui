@@ -4,12 +4,7 @@ import { AccountPolicy } from "@/account-policy/AccountPolicy";
 import { InheritedPolicies } from "@/account-policy/InheritedPolicies";
 import { useKeysForPrincipals } from "@/api/hooks/keys";
 import { useProjectPolicies } from "@/api/hooks/policies";
-import {
-	projectReferencesQueryOptions,
-	useDeleteProject,
-	useProject,
-	useProjectReferences,
-} from "@/api/hooks/projects";
+import { useProject, useProjectReferences } from "@/api/hooks/projects";
 import { useServiceAccountsInProject } from "@/api/hooks/serviceAccounts";
 import { resolveWindow, useScopeSpend } from "@/api/hooks/usage";
 import { displayLabel } from "@/lib/displayLabel";
@@ -53,8 +48,7 @@ export function ProjectDetailView({ name }: { name: string }) {
 		period,
 	);
 	const navigate = useNavigate();
-	const del = useConfirmedDelete(useDeleteProject(), {
-		references: projectReferencesQueryOptions,
+	const del = useConfirmedDelete("projects", {
 		noun: "project",
 		onDeleted: () => void navigate({ to: "/projects" }),
 	});
@@ -204,17 +198,7 @@ export function ProjectDetailView({ name }: { name: string }) {
 				</DetailCard>
 			</DetailWithRail>
 
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-					blocking={del.blocking}
-					checking={del.checking}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

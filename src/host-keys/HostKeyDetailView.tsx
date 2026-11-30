@@ -30,15 +30,9 @@ export function HostKeyDetailView({ name }: { name: string }) {
 		hk,
 		view,
 		attachedPolicies,
-		confirming,
+		del,
 		rotating,
-		isDeletingPending,
-		deleteError,
-		deleteBlocking,
-		deleteChecking,
 		attemptDelete,
-		confirmDelete,
-		cancelDelete,
 		openRotate,
 		closeRotate,
 		setEnabled,
@@ -183,17 +177,7 @@ export function HostKeyDetailView({ name }: { name: string }) {
 
 				{rotating && <SecretRotateDialog hk={hk} onClose={closeRotate} />}
 
-				{confirming && (
-					<DeleteConfirm
-						resourceName={view.slug}
-						onConfirm={() => void confirmDelete()}
-						onCancel={cancelDelete}
-						isPending={isDeletingPending}
-						error={deleteError}
-						blocking={deleteBlocking}
-						checking={deleteChecking}
-					/>
-				)}
+				<DeleteConfirm del={del} />
 			</div>
 		</div>
 	);

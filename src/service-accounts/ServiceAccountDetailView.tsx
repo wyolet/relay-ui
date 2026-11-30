@@ -5,8 +5,6 @@ import { AccountPolicy } from "@/account-policy/AccountPolicy";
 import { InheritedPolicies } from "@/account-policy/InheritedPolicies";
 import type { AccountRef } from "@/account-policy/useAccountPolicy";
 import {
-	serviceAccountReferencesQueryOptions,
-	useDeleteServiceAccount,
 	useServiceAccount,
 	useServiceAccountReferences,
 } from "@/api/hooks/serviceAccounts";
@@ -32,8 +30,7 @@ export function ServiceAccountDetailView({ name }: { name: string }) {
 	const { setEnabled, isPending: isToggling } =
 		useToggleServiceAccountEnabled();
 	const navigate = useNavigate();
-	const del = useConfirmedDelete(useDeleteServiceAccount(), {
-		references: serviceAccountReferencesQueryOptions,
+	const del = useConfirmedDelete("service-accounts", {
 		noun: "service account",
 		onDeleted: () => void navigate({ to: "/service-accounts" }),
 	});
@@ -121,17 +118,7 @@ export function ServiceAccountDetailView({ name }: { name: string }) {
 				</DetailCard>
 			</DetailWithRail>
 
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-					blocking={del.blocking}
-					checking={del.checking}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

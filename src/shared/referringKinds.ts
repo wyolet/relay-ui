@@ -164,10 +164,3 @@ export function referenceKinds(
 		new Map(),
 	);
 }
-
-/** The rows of a references read that a delete of the target refuses for. */
-export function blockingKinds(
-	items: readonly Reference[] | null | undefined,
-): ReferringKind[] {
-	return referenceKinds((items ?? []).filter((r) => r.blocks));
-}

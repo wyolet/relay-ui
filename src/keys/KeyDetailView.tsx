@@ -6,7 +6,7 @@ import { AccountHolderLink } from "@/accounts/AccountHolderLink";
 import { EffectiveLimits } from "@/accounts/EffectiveLimits";
 import { useKeyEffectiveLimits } from "@/accounts/useEffectiveLimits";
 import { useHolderResolver } from "@/accounts/useHolderResolver";
-import { useDeleteKey, useKey } from "@/api/hooks/keys";
+import { useKey } from "@/api/hooks/keys";
 import { Button } from "@/components/ui/button";
 import { DiagnosticList } from "@/diagnostics/DiagnosticList";
 import { usePlanDiagnostics } from "@/diagnostics/usePlanDiagnostics";
@@ -28,7 +28,7 @@ export function KeyDetailView({ name }: { name: string }) {
 	const { data: rk } = useKey(name);
 	const { setEnabled, isPending: isToggling } = useToggleKeyEnabled();
 	const navigate = useNavigate();
-	const del = useConfirmedDelete(useDeleteKey(), {
+	const del = useConfirmedDelete("keys", {
 		noun: "key",
 		onDeleted: () =>
 			void navigate({ to: "/keys", search: { tab: "relay", q: "" } }),
@@ -189,17 +189,7 @@ export function KeyDetailView({ name }: { name: string }) {
 					<KeyRotateDialog rk={rk} onClose={() => setRotating(false)} />
 				)}
 
-				{del.target && (
-					<DeleteConfirm
-						resourceName={del.target.name}
-						onConfirm={() => void del.confirm()}
-						onCancel={del.cancel}
-						isPending={del.isPending}
-						error={del.error}
-						blocking={del.blocking}
-						checking={del.checking}
-					/>
-				)}
+				<DeleteConfirm del={del} />
 			</div>
 		</div>
 	);
