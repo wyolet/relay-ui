@@ -486,7 +486,10 @@ test.describe("Add agent in one request", () => {
 		const planned = page.getByRole("list", { name: "What Create agent makes" });
 		await expect(planned.getByRole("listitem").last()).toHaveText(/^Key\s*indexer-key/);
 
-		await page.getByRole("textbox", { name: "Key name" }).pressSequentially("Crawler key");
+		const keyName = page.getByRole("textbox", { name: "Key name" });
+		await expect(keyName).toHaveValue("Indexer key");
+		await keyName.clear();
+		await keyName.pressSequentially("Crawler key");
 		await expect(planned.getByRole("listitem").last()).toHaveText(/^Key\s*crawler-key/);
 		const dryRuns = sent.filter((s) => s.path === "pseudo-agents?dryRun");
 		expect(dryRuns).toHaveLength(2);
