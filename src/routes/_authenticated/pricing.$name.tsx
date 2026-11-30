@@ -4,6 +4,7 @@ import { hostsListQueryOptions } from "@/api/hooks/hosts";
 import { modelsListQueryOptions } from "@/api/hooks/models";
 import {
 	pricingDetailQueryOptions,
+	pricingReferencesQueryOptions,
 	useDeletePricing,
 	usePricing,
 	useUpdatePricing,
@@ -35,6 +36,7 @@ function PricingDetailInner() {
 	const navigate = useNavigate({ from: "/pricing/$name" });
 	const { data: pricing } = usePricing(name);
 	const del = useConfirmedDelete(useDeletePricing(), {
+		references: pricingReferencesQueryOptions,
 		noun: "pricing",
 		onDeleted: () => void navigate({ to: "/pricing" }),
 	});
@@ -76,6 +78,8 @@ function PricingDetailInner() {
 					onCancel={del.cancel}
 					isPending={del.isPending}
 					error={del.error}
+					blocking={del.blocking}
+					checking={del.checking}
 				/>
 			)}
 		</div>

@@ -3,6 +3,7 @@ import { canShareAccount, shareUsageText } from "@/accounts/sharing";
 import {
 	type Account,
 	type AccountShareParty,
+	accountReferencesQueryOptions,
 	useAccountShares,
 	useDeleteAccount,
 } from "@/api/hooks/accounts";
@@ -25,6 +26,7 @@ export function useSharedWith(account: Account) {
 		canShare,
 	);
 	const del = useConfirmedDelete(useDeleteAccount(), {
+		references: accountReferencesQueryOptions,
 		noun: "shared account",
 	});
 	const [sharing, setSharing] = useState(false);

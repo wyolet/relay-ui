@@ -149,3 +149,18 @@ export function hostPoliciesQueryOptions(ref: string) {
 export function useHostPolicies(ref: string) {
 	return useSuspenseQuery(hostPoliciesQueryOptions(ref));
 }
+
+/** The rows pointing at a host, each with whether a delete refuses for it. */
+export function hostReferencesQueryOptions(id: string) {
+	return queryOptions({
+		queryKey: ["hosts", "references", id] as const,
+		queryFn: async () =>
+			unwrap(
+				await apiClient.GET("/hosts/by-id/{id}/references", {
+					params: { path: { id } },
+				}),
+			),
+		enabled: id.length > 0,
+		staleTime: 10_000,
+	});
+}

@@ -212,6 +212,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/accounts/{ref}/reached-by": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the lanes that use this account
+         * @description Every lane (an account requests run in) whose plan uses the account, worked out from the plans loaded now, refused lanes included: reach by ownership, shares and every hop between the lane and the row count, where references sees one field link. Lanes whose account or holder the caller may not read are counted in hidden, and a hop through a row the caller may not read carries no id or name. {ref} is a slug or id.
+         */
+        get: operations["account_reached_by"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts/{ref}/shares": {
         parameters: {
             query?: never;
@@ -536,6 +556,26 @@ export interface paths {
          * @description Reads one budget by metadata.name or metadata.id; a UUID matches the id first. A row the caller may not see answers 404, as a missing one does.
          */
         get: operations["get_budget"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/budgets/{ref}/reached-by": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the lanes that use this budget
+         * @description Every lane (an account requests run in) whose plan uses the budget, worked out from the plans loaded now, refused lanes included: reach by ownership, shares and every hop between the lane and the row count, where references sees one field link. Lanes whose account or holder the caller may not read are counted in hidden, and a hop through a row the caller may not read carries no id or name. {ref} is a slug or id.
+         */
+        get: operations["budget_reached_by"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1060,6 +1100,26 @@ export interface paths {
          * @description Reads one host-key by metadata.name or metadata.id; a UUID matches the id first. A row the caller may not see answers 404, as a missing one does.
          */
         get: operations["get_host-key"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/host-keys/{ref}/reached-by": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the lanes that use this host-key
+         * @description Every lane (an account requests run in) whose plan uses the host-key, worked out from the plans loaded now, refused lanes included: reach by ownership, shares and every hop between the lane and the row count, where references sees one field link. Lanes whose account or holder the caller may not read are counted in hidden, and a hop through a row the caller may not read carries no id or name. {ref} is a slug or id.
+         */
+        get: operations["host-key_reached_by"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1932,6 +1992,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/policies/{ref}/reached-by": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the lanes that use this policy
+         * @description Every lane (an account requests run in) whose plan uses the policy, worked out from the plans loaded now, refused lanes included: reach by ownership, shares and every hop between the lane and the row count, where references sees one field link. Lanes whose account or holder the caller may not read are counted in hidden, and a hop through a row the caller may not read carries no id or name. {ref} is a slug or id.
+         */
+        get: operations["policy_reached_by"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/policy-bindings": {
         parameters: {
             query?: never;
@@ -2120,6 +2200,26 @@ export interface paths {
          * @description The pool's host keys in the order prioritized selection tries them, without secrets: each of accountIds' keys in creation order, then credentialIds, a key reached twice at its first place. A shared account's keys are its real account's, marked readOnly; other keys the caller may not see are left out. {ref} is a slug or id.
          */
         get: operations["pool_keys"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pools/{ref}/reached-by": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the lanes that use this pool
+         * @description Every lane (an account requests run in) whose plan uses the pool, worked out from the plans loaded now, refused lanes included: reach by ownership, shares and every hop between the lane and the row count, where references sees one field link. Lanes whose account or holder the caller may not read are counted in hidden, and a hop through a row the caller may not read carries no id or name. {ref} is a slug or id.
+         */
+        get: operations["pool_reached_by"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2652,6 +2752,26 @@ export interface paths {
          * @description Reads one rate-limit by metadata.name or metadata.id; a UUID matches the id first. A row the caller may not see answers 404, as a missing one does.
          */
         get: operations["get_rate-limit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rate-limits/{ref}/reached-by": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the lanes that use this rate-limit
+         * @description Every lane (an account requests run in) whose plan uses the rate-limit, worked out from the plans loaded now, refused lanes included: reach by ownership, shares and every hop between the lane and the row count, where references sees one field link. Lanes whose account or holder the caller may not read are counted in hidden, and a hop through a row the caller may not read carries no id or name. {ref} is a slug or id.
+         */
+        get: operations["rate-limit_reached_by"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4402,7 +4522,7 @@ export interface components {
             total: number;
         };
         BindingSpec: {
-            /** @description Wire shape relay speaks to the host for this model, such as openai, openai_responses, openai_embeddings, anthropic or gemini. */
+            /** @description Wire shape relay speaks to the host for this model, such as openai, openai_responses, openai_embeddings, anthropic, vertex_anthropic or gemini. */
             adapter: string;
             /** @description False stops routing the model to this host. Omitted means true. */
             enabled?: boolean;
@@ -7136,6 +7256,62 @@ export interface components {
             /** @description Set when the whole ladder refuses (a disabled policy or scope, personal accounts turned off); models and excluded are then empty. */
             refused?: components["schemas"]["ReachRefusal"];
         };
+        ReachedBy: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ReachedBy.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: int64
+             * @description Lanes using the row whose account or holder the caller may not read: counted, not listed.
+             */
+            hidden: number;
+            /** @description Lanes whose plan uses the row, by holder kind, holder name, then account name. */
+            lanes: components["schemas"]["ReachedByLane"][] | null;
+        };
+        ReachedByHolder: {
+            /** @description Id of the service account or user. */
+            id: string;
+            /**
+             * @description A service account, or a user for a personal or member account.
+             * @enum {string}
+             */
+            kind: "service-account" | "user";
+            /** @description The service account's sa-type label, agent for one the agent form made. */
+            label?: string;
+            /** @description The service account's display name (its slug when it has none), or the user's username. */
+            name: string;
+        };
+        ReachedByHop: {
+            /** @description Id of the row or scope; omitted when the caller may not read it. */
+            id?: string;
+            /**
+             * @description owner: a team, project or user rung the lane climbs, or the scope owning a credential reached by ownership; policy: a policy bound to the account before it; pool: a pool the policy links; everyCredential: no rung links pools, so the lane reaches every credential its scopes own; share: a shared account the credential is reached through; account: a provider account or a team's, project's or personal account; credential: a host key; budget, rateLimit: what the policy before it links.
+             * @enum {string}
+             */
+            kind: "owner" | "policy" | "pool" | "share" | "everyCredential" | "credential" | "account" | "budget" | "rateLimit";
+            /** @description Slug of the row or scope, a user's username; omitted when the caller may not read it. */
+            name?: string;
+            /**
+             * @description The scope an owner hop stands for.
+             * @enum {string}
+             */
+            scope?: "team" | "project" | "user" | "organization" | "system";
+        };
+        ReachedByLane: {
+            /** @description The lane's account. */
+            account: components["schemas"]["LimitsAccount"];
+            /** @description False when the lane refuses every request: a disabled policy, holder, team or project on its ladder, a closed account, or personal accounts turned off. */
+            enabled: boolean;
+            /** @description Who acts in the lane; omitted for a provider account used as a lane. */
+            holder?: components["schemas"]["ReachedByHolder"];
+            /** @description The first way found from the lane to the row, lane first and ending at the row: the lane's rungs inner first, then its pools in failover order. Empty when the row is the lane's own account. */
+            path: components["schemas"]["ReachedByHop"][] | null;
+            /** @description The code a request in the lane is refused with, when enabled is false. */
+            refusal?: string;
+        };
         ReachedModel: {
             /** @description For a bound policy: the bound accounts that reach it. */
             accounts?: components["schemas"]["ReachRef"][] | null;
@@ -8682,6 +8858,12 @@ export interface components {
             ref: string;
         };
         referenceItem: {
+            /** @description A delete of the target refuses while this row references it; false for a link the delete takes without refusing. */
+            blocks: boolean;
+            /** @description The row goes with the target instead of letting go of it, such as a policy binding left with no account when a share is revoked. */
+            deleted?: boolean;
+            /** @description The row can let go of the target (POST …/detach does it); otherwise reassign or delete it first. */
+            detachable: boolean;
             /** @description Resource id. */
             id: string;
             /** @description Kind of the referencing row: an API singular (policy, host-key, role-binding, …), or overlay, settings, user. */
@@ -8698,7 +8880,7 @@ export interface components {
              * @example https://example.com/schemas/referencesOutputBody.json
              */
             readonly $schema?: string;
-            /** @description Rows the caller may see that reference the target, including links a delete would take without refusing. */
+            /** @description Rows the caller may see that reference the target, including links a delete would take without refusing. A delete refuses while any item blocks; a blocking item that is detachable can be let go with POST …/detach. */
             items: components["schemas"]["referenceItem"][] | null;
         };
         reloadLicense: {
@@ -9992,6 +10174,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Reachable"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description A backend the operation needs is not configured or not reachable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    account_reached_by: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource slug or UUIDv7 id. */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReachedBy"];
                 };
             };
             /** @description No valid session cookie or admin bearer token. */
@@ -11363,6 +11613,74 @@ export interface operations {
             };
             /** @description The server failed; error.message carries the cause. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    budget_reached_by: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource slug or UUIDv7 id. */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReachedBy"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description A backend the operation needs is not configured or not reachable. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -13576,6 +13894,74 @@ export interface operations {
             };
             /** @description The server failed; error.message carries the cause. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    "host-key_reached_by": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource slug or UUIDv7 id. */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReachedBy"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description A backend the operation needs is not configured or not reachable. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -17250,6 +17636,74 @@ export interface operations {
             };
         };
     };
+    policy_reached_by: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource slug or UUIDv7 id. */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReachedBy"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description A backend the operation needs is not configured or not reachable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
     "list_policy-bindings": {
         parameters: {
             query?: {
@@ -18219,6 +18673,74 @@ export interface operations {
             };
             /** @description The server failed; error.message carries the cause. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    pool_reached_by: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource slug or UUIDv7 id. */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReachedBy"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description A backend the operation needs is not configured or not reachable. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -20801,6 +21323,74 @@ export interface operations {
             };
             /** @description The server failed; error.message carries the cause. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+        };
+    };
+    "rate-limit_reached_by": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource slug or UUIDv7 id. */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReachedBy"];
+                };
+            };
+            /** @description No valid session cookie or admin bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description No such row, or one the caller may not see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The request does not match the schema; error.details lists each failing field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description The server failed; error.message carries the cause. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIError"];
+                };
+            };
+            /** @description A backend the operation needs is not configured or not reachable. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

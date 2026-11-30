@@ -172,3 +172,18 @@ export function useDeleteModel() {
 		},
 	});
 }
+
+/** The rows pointing at a model, each with whether a delete refuses for it. */
+export function modelReferencesQueryOptions(id: string) {
+	return queryOptions({
+		queryKey: ["models", "references", id] as const,
+		queryFn: async () =>
+			unwrap(
+				await apiClient.GET("/models/by-id/{id}/references", {
+					params: { path: { id } },
+				}),
+			),
+		enabled: id.length > 0,
+		staleTime: 10_000,
+	});
+}

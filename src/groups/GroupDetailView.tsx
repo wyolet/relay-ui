@@ -1,6 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { UserRound, Users } from "lucide-react";
-import { useDeleteGroup, useGroup } from "@/api/hooks/groups";
+import {
+	groupReferencesQueryOptions,
+	useDeleteGroup,
+	useGroup,
+} from "@/api/hooks/groups";
 import { useToggleGroupEnabled } from "@/groups/useToggleGroupEnabled";
 import { displayLabel } from "@/lib/displayLabel";
 import {
@@ -20,6 +24,7 @@ export function GroupDetailView({ name }: { name: string }) {
 	const { setEnabled, isPending: isToggling } = useToggleGroupEnabled();
 	const navigate = useNavigate();
 	const del = useConfirmedDelete(useDeleteGroup(), {
+		references: groupReferencesQueryOptions,
 		noun: "group",
 		onDeleted: () => void navigate({ to: "/users", search: { tab: "groups" } }),
 	});
@@ -110,6 +115,8 @@ export function GroupDetailView({ name }: { name: string }) {
 						onCancel={del.cancel}
 						isPending={del.isPending}
 						error={del.error}
+						blocking={del.blocking}
+						checking={del.checking}
 					/>
 				)}
 			</div>

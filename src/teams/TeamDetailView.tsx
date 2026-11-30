@@ -1,7 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Boxes, Building2, Link2, Users } from "lucide-react";
 import { useProjectsInTeam } from "@/api/hooks/projects";
-import { useDeleteTeam, useTeam, useTeamReferences } from "@/api/hooks/teams";
+import {
+	teamReferencesQueryOptions,
+	useDeleteTeam,
+	useTeam,
+	useTeamReferences,
+} from "@/api/hooks/teams";
 import { resolveWindow, useScopeSpend } from "@/api/hooks/usage";
 import { displayLabel } from "@/lib/displayLabel";
 import { AccountPolicy } from "@/policy-bindings/AccountPolicy";
@@ -34,6 +39,7 @@ export function TeamDetailView({ name }: { name: string }) {
 	const { setEnabled, isPending: isToggling } = useToggleTeamEnabled();
 	const navigate = useNavigate();
 	const del = useConfirmedDelete(useDeleteTeam(), {
+		references: teamReferencesQueryOptions,
 		noun: "team",
 		onDeleted: () => void navigate({ to: "/teams" }),
 	});
@@ -180,6 +186,8 @@ export function TeamDetailView({ name }: { name: string }) {
 						onCancel={del.cancel}
 						isPending={del.isPending}
 						error={del.error}
+						blocking={del.blocking}
+						checking={del.checking}
 					/>
 				)}
 			</div>

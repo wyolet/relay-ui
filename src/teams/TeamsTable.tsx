@@ -2,6 +2,7 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Plus, Users } from "lucide-react";
 import {
 	type TeamsListParams,
+	teamReferencesQueryOptions,
 	useDeleteTeam,
 	useTeamsList,
 } from "@/api/hooks/teams";
@@ -60,7 +61,10 @@ export function TeamsTable() {
 	const live = useSearch({ from: "/_authenticated/teams/" });
 	const { search, isStale } = useDeferredSearch(live);
 	const { data } = useTeamsList(toTeamsParams(search));
-	const del = useConfirmedDelete(useDeleteTeam(), { noun: "team" });
+	const del = useConfirmedDelete(useDeleteTeam(), {
+		references: teamReferencesQueryOptions,
+		noun: "team",
+	});
 	const { setEnabled } = useToggleTeamEnabled();
 
 	const items = data.items ?? [];
@@ -204,6 +208,8 @@ export function TeamsTable() {
 					onCancel={del.cancel}
 					isPending={del.isPending}
 					error={del.error}
+					blocking={del.blocking}
+					checking={del.checking}
 				/>
 			)}
 		</div>

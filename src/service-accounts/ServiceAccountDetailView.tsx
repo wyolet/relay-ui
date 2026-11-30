@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Bot, Link2, ShieldCheck } from "lucide-react";
 import { CheckAccessButton } from "@/access-review/CheckAccessButton";
 import {
+	serviceAccountReferencesQueryOptions,
 	useDeleteServiceAccount,
 	useServiceAccount,
 	useServiceAccountReferences,
@@ -31,6 +32,7 @@ export function ServiceAccountDetailView({ name }: { name: string }) {
 		useToggleServiceAccountEnabled();
 	const navigate = useNavigate();
 	const del = useConfirmedDelete(useDeleteServiceAccount(), {
+		references: serviceAccountReferencesQueryOptions,
 		noun: "service account",
 		onDeleted: () => void navigate({ to: "/service-accounts" }),
 	});
@@ -127,6 +129,8 @@ export function ServiceAccountDetailView({ name }: { name: string }) {
 						onCancel={del.cancel}
 						isPending={del.isPending}
 						error={del.error}
+						blocking={del.blocking}
+						checking={del.checking}
 					/>
 				)}
 			</div>

@@ -6,6 +6,7 @@ import {
 	modelDetailQueryOptions,
 	modelHostsQueryOptions,
 	modelPoliciesQueryOptions,
+	modelReferencesQueryOptions,
 	modelsListQueryOptions,
 	useDeleteModel,
 	useModel,
@@ -60,6 +61,7 @@ function ModelDetailInner() {
 	const setEnabled = useSetModelEnabled();
 	const toastSaveError = useSaveErrorToast();
 	const del = useConfirmedDelete(useDeleteModel(), {
+		references: modelReferencesQueryOptions,
 		noun: "model",
 		onDeleted: () => void navigate({ to: "/models" }),
 	});
@@ -98,6 +100,8 @@ function ModelDetailInner() {
 					onCancel={del.cancel}
 					isPending={del.isPending}
 					error={del.error}
+					blocking={del.blocking}
+					checking={del.checking}
 				/>
 			)}
 		</div>

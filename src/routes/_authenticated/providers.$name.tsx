@@ -10,6 +10,7 @@ import { modelsListQueryOptions } from "@/api/hooks/models";
 import { policiesListQueryOptions } from "@/api/hooks/policies";
 import {
 	providerDetailQueryOptions,
+	providerReferencesQueryOptions,
 	providersListQueryOptions,
 	useDeleteProvider,
 	useProvider,
@@ -62,6 +63,7 @@ function ProviderDetailInner() {
 	const updateProvider = useUpdateProvider();
 	const toastSaveError = useSaveErrorToast();
 	const del = useConfirmedDelete(useDeleteProvider(), {
+		references: providerReferencesQueryOptions,
 		noun: "provider",
 		onDeleted: () => void navigate({ to: "/models" }),
 	});
@@ -108,6 +110,8 @@ function ProviderDetailInner() {
 					onCancel={del.cancel}
 					isPending={del.isPending}
 					error={del.error}
+					blocking={del.blocking}
+					checking={del.checking}
 				/>
 			)}
 		</div>

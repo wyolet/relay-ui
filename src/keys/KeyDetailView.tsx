@@ -196,6 +196,8 @@ export function KeyDetailView({ name }: { name: string }) {
 						onCancel={del.cancel}
 						isPending={del.isPending}
 						error={del.error}
+						blocking={del.blocking}
+						checking={del.checking}
 					/>
 				)}
 			</div>

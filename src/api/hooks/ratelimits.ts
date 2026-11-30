@@ -177,3 +177,18 @@ export function useDeleteRateLimit() {
 		},
 	});
 }
+
+/** The rows pointing at a rate limit, each with whether a delete refuses for it. */
+export function rateLimitReferencesQueryOptions(id: string) {
+	return queryOptions({
+		queryKey: ["rate-limits", "references", id] as const,
+		queryFn: async () =>
+			unwrap(
+				await apiClient.GET("/rate-limits/by-id/{id}/references", {
+					params: { path: { id } },
+				}),
+			),
+		enabled: id.length > 0,
+		staleTime: 10_000,
+	});
+}

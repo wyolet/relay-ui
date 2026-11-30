@@ -11,7 +11,9 @@ export interface ReferringRow {
 	name: string;
 	/** How it points at the target, in words: "owned by it", "draws on it". */
 	reasons: string[];
-	/** It can let go of the target; otherwise it must be reassigned or deleted. */
+	/** A delete of the target refuses while it points at it. */
+	blocks: boolean;
+	/** Relay can make it let go of the target (POST …/detach). */
 	detachable: boolean;
 }
 
@@ -88,6 +90,7 @@ interface Link {
 	id: string;
 	name: string;
 	field: string;
+	blocks: boolean;
 	detachable: boolean;
 }
 
@@ -104,11 +107,13 @@ function group(links: readonly Link[], hidden: ReadonlyMap<string, number>) {
 				id: l.id,
 				name: l.name,
 				reasons: [reason],
+				blocks: l.blocks,
 				detachable: l.detachable,
 			});
 			continue;
 		}
 		if (!row.reasons.includes(reason)) row.reasons.push(reason);
+		row.blocks ||= l.blocks;
 		row.detachable &&= l.detachable;
 	}
 	for (const kind of hidden.keys())
@@ -136,6 +141,7 @@ export function blockerKinds(groups: readonly BlockerGroup[]): ReferringKind[] {
 				id: item.id,
 				name: item.name,
 				field: g.field,
+				blocks: true,
 				detachable: g.detachable,
 			})),
 		),
@@ -153,8 +159,16 @@ export function referenceKinds(
 			id: r.id,
 			name: r.name,
 			field: r.via,
-			detachable: false,
+			blocks: r.blocks,
+			detachable: r.detachable,
 		})),
 		new Map(),
 	);
+}
+
+/** The rows of a references read that a delete of the target refuses for. */
+export function blockingKinds(
+	items: readonly Reference[] | null | undefined,
+): ReferringKind[] {
+	return referenceKinds((items ?? []).filter((r) => r.blocks));
 }

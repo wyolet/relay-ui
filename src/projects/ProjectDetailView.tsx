@@ -4,6 +4,7 @@ import { useKeysForPrincipals } from "@/api/hooks/keys";
 import { useProjectPolicies } from "@/api/hooks/policies";
 import { usePolicyBindingsOwnedBy } from "@/api/hooks/policyBindings";
 import {
+	projectReferencesQueryOptions,
 	useDeleteProject,
 	useProject,
 	useProjectReferences,
@@ -56,6 +57,7 @@ export function ProjectDetailView({ name }: { name: string }) {
 	);
 	const navigate = useNavigate();
 	const del = useConfirmedDelete(useDeleteProject(), {
+		references: projectReferencesQueryOptions,
 		noun: "project",
 		onDeleted: () => void navigate({ to: "/projects" }),
 	});
@@ -290,6 +292,8 @@ export function ProjectDetailView({ name }: { name: string }) {
 						onCancel={del.cancel}
 						isPending={del.isPending}
 						error={del.error}
+						blocking={del.blocking}
+						checking={del.checking}
 					/>
 				)}
 			</div>

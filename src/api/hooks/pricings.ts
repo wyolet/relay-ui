@@ -144,3 +144,18 @@ export function useDeletePricing() {
 		},
 	});
 }
+
+/** The rows pointing at a rate sheet, each with whether a delete refuses for it. */
+export function pricingReferencesQueryOptions(id: string) {
+	return queryOptions({
+		queryKey: ["pricings", "references", id] as const,
+		queryFn: async () =>
+			unwrap(
+				await apiClient.GET("/pricings/by-id/{id}/references", {
+					params: { path: { id } },
+				}),
+			),
+		enabled: id.length > 0,
+		staleTime: 10_000,
+	});
+}

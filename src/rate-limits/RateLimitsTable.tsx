@@ -1,7 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { Gauge, Plus } from "lucide-react";
 import { useState } from "react";
-import { useDeleteRateLimit, useRateLimits } from "@/api/hooks/ratelimits";
+import {
+	rateLimitReferencesQueryOptions,
+	useDeleteRateLimit,
+	useRateLimits,
+} from "@/api/hooks/ratelimits";
 import { buttonVariants } from "@/components/ui/button";
 import { FilterBar } from "@/filters/FilterBar";
 import { toolbarMainActionClassName } from "@/filters/ToolbarActions";
@@ -29,7 +33,10 @@ const RATE_LIMIT_FILTERS = [
 
 export function RateLimitsTable() {
 	const { data: rateLimitsData } = useRateLimits();
-	const del = useConfirmedDelete(useDeleteRateLimit(), { noun: "rate limit" });
+	const del = useConfirmedDelete(useDeleteRateLimit(), {
+		references: rateLimitReferencesQueryOptions,
+		noun: "rate limit",
+	});
 	const [q, setQ] = useState("");
 	const owner = useOwnerFilter(rateLimitsData.items ?? []);
 	const origin = useOriginFilter();
@@ -118,6 +125,8 @@ export function RateLimitsTable() {
 					onCancel={del.cancel}
 					isPending={del.isPending}
 					error={del.error}
+					blocking={del.blocking}
+					checking={del.checking}
 				/>
 			)}
 		</div>

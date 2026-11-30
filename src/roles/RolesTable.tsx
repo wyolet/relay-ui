@@ -6,6 +6,7 @@ import {
 } from "@/api/hooks/license";
 import {
 	type RolesListParams,
+	roleReferencesQueryOptions,
 	useDeleteRole,
 	useRolesList,
 } from "@/api/hooks/roles";
@@ -66,7 +67,10 @@ export function RolesTable() {
 	const { search, isStale } = useDeferredSearch(live);
 	const { data } = useRolesList(toRolesParams(search));
 	const canAuthor = useHasLicenseFeature(FEATURE_CUSTOM_ROLES);
-	const del = useConfirmedDelete(useDeleteRole(), { noun: "role" });
+	const del = useConfirmedDelete(useDeleteRole(), {
+		references: roleReferencesQueryOptions,
+		noun: "role",
+	});
 
 	const items = data.items ?? [];
 	const filtered = activeFilterCount(ROLE_FILTERS, { ...search }) > 0;
@@ -198,6 +202,8 @@ export function RolesTable() {
 					onCancel={del.cancel}
 					isPending={del.isPending}
 					error={del.error}
+					blocking={del.blocking}
+					checking={del.checking}
 				/>
 			)}
 		</div>
