@@ -5192,16 +5192,16 @@ export interface components {
             /** @description Slug of the row. */
             name: string;
             /**
-             * @description uses_policy: an account names a deleted policy. links_budget, links_rate_limit, links_pool: a policy links a deleted budget, rate limit or pool; remove the link from the policy first. names_secret: a settings section names a deleted host key's stored secret. required_reference: the row means nothing without the deleted row. last_entry: the deleted row is the last entry of a list the row needs. not_permitted: the caller may not delete or update the row, which the delete would.
+             * @description uses_policy: an account names a deleted policy. links_budget, links_rate_limit: a policy links a deleted budget or rate limit; remove the link from the policy first. names_secret: a settings section names a deleted host key's stored secret. required_reference: the row means nothing without the deleted row. last_entry: the deleted row is the last entry of a list the row needs. not_permitted: the caller may not delete or update the row, which the delete would.
              * @enum {string}
              */
-            reason: "uses_policy" | "links_budget" | "links_rate_limit" | "links_pool" | "names_secret" | "required_reference" | "last_entry" | "not_permitted";
+            reason: "uses_policy" | "links_budget" | "links_rate_limit" | "names_secret" | "required_reference" | "last_entry" | "not_permitted";
             /** @description The deleted row the block points at; it may be deep in what the delete takes. */
             target: components["schemas"]["DeletePlanRef"];
         };
         DeletePlanChange: {
             /**
-             * @description drops_entry: the list loses the entries naming deleted rows. clears_field: the field is emptied. moves_account: a relay key whose account was a deleted share moves to its principal's own account.
+             * @description drops_entry: the list loses the entries naming deleted rows; a policy keeps a deleted pool's id and reaches nothing through it. clears_field: the field is emptied. moves_account: a relay key whose account was a deleted share moves to its principal's own account.
              * @enum {string}
              */
             change: "drops_entry" | "clears_field" | "moves_account";
@@ -5246,7 +5246,7 @@ export interface components {
             sunsetDate?: string;
         };
         DetachedLinks: {
-            /** @description The policy field that loses the link, such as spec.budgets. */
+            /** @description The policy field that loses the link, such as spec.pools. */
             field: string;
             /**
              * Format: int64
@@ -5297,7 +5297,7 @@ export interface components {
             action: "create" | "update" | "unchanged" | "skip-dirty" | "delete" | "conflict" | "forbidden";
             /** @description JSON paths that differ from the stored row, named as in audit change.fields. */
             changedFields?: string[] | null;
-            /** @description On a delete: the policies that lose a link to the row. */
+            /** @description On a pool's delete: the policies that lose a link to it. They keep its id and narrow. */
             detached?: components["schemas"]["DetachedLinks"];
             /** @description Id of the stored row, when one exists. */
             id?: string;
@@ -8749,7 +8749,7 @@ export interface components {
              * @example https://example.com/schemas/deleteDetachedBody.json
              */
             readonly $schema?: string;
-            /** @description Links the delete took from rows that stay, grouped like blockers: a policy that lost a rate limit or budget, or narrowed to the pools and credentials it still links. */
+            /** @description Links the delete took from rows that stay, grouped like blockers: a policy that narrowed to the pools it still links, a pool that lost a deleted host key or account. */
             detached: components["schemas"]["blockerGroup"][] | null;
         };
         deletePlanConflictBody: {

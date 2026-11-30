@@ -65,7 +65,6 @@ const BLOCKS: Record<DeletePlanBlock["reason"], string> = {
 	uses_policy: "uses",
 	links_budget: "links",
 	links_rate_limit: "links",
-	links_pool: "links",
 	names_secret: "names the secret of",
 	required_reference: "needs",
 	last_entry: "would be left empty without",
