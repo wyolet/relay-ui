@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useStore } from "@tanstack/react-store";
 import { useMemo, useRef, useState } from "react";
 import { z } from "zod";
+import { accountPolicyOptions } from "@/account-policy/accountLookup";
 import {
 	agentAccounts,
 	hostReach,
@@ -42,7 +43,6 @@ import { randomSuffix, slugify } from "@/lib/slug";
 import { scopeOptions } from "@/lib/workContext";
 import type { PickerReach } from "@/models/narrowPickerIndex";
 import { usePickerCatalog } from "@/models/usePickerCatalog";
-import { bindingPolicyOptions } from "@/policy-bindings/accountLookup";
 import { warnedFields, warningMessages } from "@/pseudo/dryRun";
 import type { FieldIssue } from "@/pseudo/pointerField";
 import { sameAnswers } from "@/pseudo/refusal";
@@ -268,7 +268,7 @@ export function useAddAgentForm(start?: Partial<AddAgentValues>) {
 	);
 	// A host tier preset describes a provider's limits; it is not an agent's policy.
 	const policyOptions = policiesCurrent
-		? bindingPolicyOptions(
+		? accountPolicyOptions(
 				policies.items,
 				policies.items,
 				values.policyId,

@@ -1,11 +1,14 @@
 import { useRef, useState } from "react";
 import { PROVIDER_KIND } from "@/accounts/accountView";
-import { useCreateAccount, useShareAccount } from "@/api/hooks/accounts";
+import {
+	useCreateAccount,
+	useSetAccountPolicy,
+	useShareAccount,
+} from "@/api/hooks/accounts";
 import {
 	useCreateHostKey,
 	useDetectHostKeyAccount,
 } from "@/api/hooks/hostkeys";
-import { useSetAccountPolicy } from "@/api/hooks/policyBindings";
 import { ApiError, isShareExists } from "@/api/types/errors";
 import type { ByokAccount } from "@/byok/byokChoices";
 import type { ByokWrite } from "@/byok/byokWrites";

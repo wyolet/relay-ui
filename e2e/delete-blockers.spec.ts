@@ -90,10 +90,10 @@ test("the name is asked only once nothing blocks, read again on return to the ta
 			detachable: false,
 		},
 		{
-			kind: "policy-binding",
-			id: "pb1",
-			name: "legacy-binding",
-			via: "spec.accountIds",
+			kind: "account",
+			id: "acct-1",
+			name: "sa-legacy",
+			via: "spec.holder.id",
 			blocks: false,
 			detachable: false,
 		},
@@ -108,7 +108,7 @@ test("the name is asked only once nothing blocks, read again on return to the ta
 
 	await expect(dialog).toContainText("1 API key still points at it.");
 	await expect(dialog.getByRole("link", { name: "Claude Code" })).toBeVisible();
-	await expect(dialog.getByText("legacy-binding")).toHaveCount(0);
+	await expect(dialog.getByText("sa-legacy")).toHaveCount(0);
 	await expect(dialog.getByRole("textbox")).toHaveCount(0);
 	await expect(dialog.getByRole("button", { name: "Delete" })).toBeDisabled();
 

@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { ownAccount } from "@/account-policy/accountLookup";
+import { type OwnPolicyCase, ownPolicyCase } from "@/account-policy/ownPolicy";
 import { accountListQueryOptions } from "@/api/hooks/accounts";
 import { policiesListQueryOptions } from "@/api/hooks/policies";
-import { usePolicyBindings } from "@/api/hooks/policyBindings";
 import { projectDetailQueryOptions } from "@/api/hooks/projects";
 import { serviceAccountDetailQueryOptions } from "@/api/hooks/serviceAccounts";
 import { teamDetailQueryOptions } from "@/api/hooks/teams";
@@ -9,8 +10,6 @@ import { failureMessage } from "@/hooks/useWriteRunner";
 import { displayLabel } from "@/lib/displayLabel";
 import { serviceAccountOwner } from "@/lib/serviceAccountScope";
 import { type LimitTarget, targetScope } from "@/limits/limitWrites";
-import { ownAccount } from "@/policy-bindings/accountLookup";
-import { type OwnPolicyCase, ownPolicyCase } from "@/policy-bindings/ownPolicy";
 import type { ShortcutTargetKind } from "@/shortcuts/registry";
 
 export type LimitTargetState =
@@ -57,7 +56,6 @@ export function useLimitTarget(
 ): LimitTargetState {
 	const row = useTargetRow(kind, id);
 	const accounts = useQuery(accountListQueryOptions);
-	const bindings = usePolicyBindings();
 	const policies = useQuery(policiesListQueryOptions);
 
 	// Rows already loaded win over a failed refetch, so the form's own writes
@@ -66,13 +64,13 @@ export function useLimitTarget(
 	if (!kind || !id || (!loaded && row.query.isError)) {
 		return { status: "notFound" };
 	}
-	const failed = [accounts, bindings, policies].find(
+	const failed = [accounts, policies].find(
 		(q) => q.data === undefined && q.isError,
 	);
 	if (failed) {
 		return { status: "failed", message: failureMessage(failed.error) };
 	}
-	if (!loaded || !accounts.data || !bindings.data || !policies.data) {
+	if (!loaded || !accounts.data || !policies.data) {
 		return { status: "loading" };
 	}
 
@@ -97,7 +95,7 @@ export function useLimitTarget(
 		accountId,
 		policyCase: ownPolicyCase(
 			accountId,
-			bindings.data.items ?? [],
+			accounts.data.items ?? [],
 			policies.data.items ?? [],
 			target.scope,
 		),

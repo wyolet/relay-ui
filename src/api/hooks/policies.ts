@@ -194,7 +194,7 @@ export function usablePoliciesQuery(usableBy: string | undefined) {
 	});
 }
 
-/** The policies a binding owned by `usableBy` may link; the last scope's rows while a new scope loads. */
+/** The policies an account owned by `usableBy` may name; the last scope's rows while a new scope loads. */
 export function useUsablePolicies(
 	usableBy: string | undefined,
 ): UsableList<Policy> {

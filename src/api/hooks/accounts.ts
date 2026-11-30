@@ -74,12 +74,7 @@ export function accountReferencesQueryOptions(id: string) {
 function invalidateAccountDependents(
 	queryClient: ReturnType<typeof useQueryClient>,
 ): void {
-	for (const key of [
-		["accounts"],
-		["host-keys"],
-		["policy-bindings"],
-		["pools"],
-	]) {
+	for (const key of [["accounts"], ["host-keys"], ["pools"]]) {
 		void queryClient.invalidateQueries({ queryKey: key });
 	}
 }
@@ -92,7 +87,7 @@ export function useAccountsList(params: AccountsListParams) {
 	return useSuspenseQuery(accountListQuery(params));
 }
 
-/** What a row owned by `usableBy` may link: a binding's accounts, or a pool's. */
+/** What a row owned by `usableBy` may link: a pool's accounts, or a host key's. */
 export type AccountUse = NonNullable<AccountsListParams["usable_for"]>;
 
 /** The accounts a `use` row owned by `usableBy` may link, narrowed by `params`. */
@@ -122,6 +117,42 @@ export function useUsableAccounts(
 	return usableList(
 		useQuery({ ...usableAccountsQuery(usableBy, params, use), enabled }),
 	);
+}
+
+/** The accounts that name a policy, none until it has an id. Non-suspending. */
+export function useAccountsUsingPolicy(policyId: string | undefined) {
+	return useQuery({
+		...accountListQuery({ policy_id: [policyId ?? ""] }),
+		enabled: policyId !== undefined && policyId.length > 0,
+	});
+}
+
+/**
+ * Names the account's policy, or clears it with null; the only write that
+ * changes `spec.policyId`. Resolves to the account.
+ */
+export function useSetAccountPolicy() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async ({
+			accountRef,
+			policyId,
+		}: {
+			accountRef: string;
+			policyId: string | null;
+		}): Promise<Account> =>
+			unwrap(
+				await apiClient.PUT("/accounts/{ref}/policy", {
+					params: { path: { ref: accountRef } },
+					body: { policyId },
+				}),
+			),
+		onSuccess: () => {
+			for (const key of [["accounts"], ["policies", "references"]]) {
+				void queryClient.invalidateQueries({ queryKey: key });
+			}
+		},
+	});
 }
 
 export function useAccount(ref: string) {

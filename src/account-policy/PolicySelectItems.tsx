@@ -1,12 +1,12 @@
+import type { PolicyOption } from "@/account-policy/accountLookup";
 import {
 	SelectGroup,
 	SelectItem,
 	SelectLabel,
 	SelectSeparator,
 } from "@/components/ui/select";
-import type { PolicyOption } from "@/policy-bindings/accountLookup";
 
-/** A binding's policy choices: the operator's policies, then host tier presets under their own heading. */
+/** An account's policy choices: the operator's policies, then host tier presets under their own heading. */
 export function PolicySelectItems({
 	options,
 }: {

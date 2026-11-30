@@ -16,7 +16,6 @@ export interface MockGraph {
 	hostBindings?: unknown[];
 	serviceAccounts?: unknown[];
 	accounts?: unknown[];
-	policyBindings?: unknown[];
 	/** `/me/contexts`: the workspaces the caller may act in. */
 	contexts?: unknown[];
 	proxyMode?: { value: { enabled: boolean; allowUnauthenticated: boolean } };
@@ -89,6 +88,7 @@ export function hostBinding(modelId: string, hostId: string, upstreamName: strin
 
 interface Resource {
 	metadata: { id?: string; name: string };
+	spec?: { policyId?: string };
 }
 
 // Graph-backed collections; every other list endpoint answers empty, so a page
@@ -118,7 +118,6 @@ const GRAPH_COLLECTIONS: Record<
 	"host-bindings": "hostBindings",
 	"service-accounts": "serviceAccounts",
 	accounts: "accounts",
-	"policy-bindings": "policyBindings",
 };
 const EMPTY_COLLECTIONS = new Set([
 	"budgets",
@@ -227,7 +226,12 @@ export async function mockApi(page: Page, graph: MockGraph): Promise<void> {
 			if (match && sub) return fulfillJson(route, { policy, ...sub });
 		}
 		if (rest.length === 0 && (key || EMPTY_COLLECTIONS.has(collection))) {
-			return fulfillJson(route, { items, total: items.length });
+			const policyIds = new URL(route.request().url()).searchParams.getAll("policy_id");
+			const listed =
+				collection === "accounts" && policyIds.length > 0
+					? items.filter((i) => policyIds.includes(i.spec?.policyId ?? ""))
+					: items;
+			return fulfillJson(route, { items: listed, total: listed.length });
 		}
 		if (key && rest.length === 1) {
 			const match = items.find(

@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Building2, Link2, Users } from "lucide-react";
+import { AccountPolicy } from "@/account-policy/AccountPolicy";
 import { useProjectsInTeam } from "@/api/hooks/projects";
 import {
 	teamReferencesQueryOptions,
@@ -9,7 +10,6 @@ import {
 } from "@/api/hooks/teams";
 import { resolveWindow, useScopeSpend } from "@/api/hooks/usage";
 import { displayLabel } from "@/lib/displayLabel";
-import { AccountPolicy } from "@/policy-bindings/AccountPolicy";
 import { ScopeRoleBindingsCard } from "@/role-bindings/ScopeRoleBindingsCard";
 import { BackLink } from "@/shared/BackLink";
 import { Chip } from "@/shared/Chip";
@@ -111,10 +111,7 @@ export function TeamDetailView({ name }: { name: string }) {
 					<dl className="divide-y divide-border">
 						<AccountPolicy
 							accountRef={{ ownerOf: { kind: "team", id: teamId } }}
-							attach={{
-								label: displayLabel(team.metadata),
-								owner: { kind: "team", id: teamId },
-							}}
+							attachFor={displayLabel(team.metadata)}
 						/>
 					</dl>
 				</DetailCard>

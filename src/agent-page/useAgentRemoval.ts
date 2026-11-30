@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { ownAccount } from "@/account-policy/accountLookup";
 import { agentRemovalPlan, type RemovalWrite } from "@/agent-page/removalPlan";
 import { accountListQueryOptions } from "@/api/hooks/accounts";
 import { useDeleteKey, useKeysForPrincipals } from "@/api/hooks/keys";
@@ -9,16 +10,11 @@ import {
 	policiesListQueryOptions,
 	useDeletePolicy,
 } from "@/api/hooks/policies";
-import {
-	usePolicyBindings,
-	useSetAccountPolicy,
-} from "@/api/hooks/policyBindings";
 import { poolListQuery, useDeletePool } from "@/api/hooks/pools";
 import { useDeleteServiceAccount } from "@/api/hooks/serviceAccounts";
 import { failureMessage, useWriteRunner } from "@/hooks/useWriteRunner";
 import { AGENT_ID_LABEL } from "@/lib/agentLabel";
 import { displayLabel } from "@/lib/displayLabel";
-import { ownAccount } from "@/policy-bindings/accountLookup";
 import type { CheckOption } from "@/shared/MultiSelect";
 import { toast } from "@/shared/Toast";
 import type { ShortcutTarget } from "@/shortcuts/registry";
@@ -38,18 +34,10 @@ export function useAgentRemoval(target: ShortcutTarget) {
 	const selector = [`${AGENT_ID_LABEL}=${target.id}`];
 	const keys = useKeysForPrincipals([target.id]);
 	const accounts = useQuery(accountListQueryOptions);
-	const bindings = usePolicyBindings();
 	const policies = useQuery(policiesListQueryOptions);
 	const labelledPolicies = useQuery(policiesListQuery({ label: selector }));
 	const labelledPools = useQuery(poolListQuery({ label: selector }));
-	const reads = [
-		keys,
-		accounts,
-		bindings,
-		policies,
-		labelledPolicies,
-		labelledPools,
-	];
+	const reads = [keys, accounts, policies, labelledPolicies, labelledPools];
 	const failedRead = reads.find((r) => r.error);
 
 	const [keptIds, setKeptIds] = useState<ReadonlySet<string>>(new Set());
@@ -62,7 +50,7 @@ export function useAgentRemoval(target: ShortcutTarget) {
 			kind: "serviceaccount",
 			id: target.id,
 		}),
-		bindings: bindings.data?.items ?? [],
+		accounts: accounts.data?.items ?? [],
 		labelledPolicies: labelledPolicies.data?.items ?? [],
 		labelledPools: labelledPools.data?.items ?? [],
 		policies: policies.data?.items ?? [],
@@ -102,7 +90,6 @@ export function useAgentRemoval(target: ShortcutTarget) {
 	}
 
 	const deleteKey = useDeleteKey();
-	const setAccountPolicy = useSetAccountPolicy();
 	const deleteServiceAccount = useDeleteServiceAccount();
 	const deletePolicy = useDeletePolicy();
 	const deletePool = useDeletePool();
@@ -111,12 +98,6 @@ export function useAgentRemoval(target: ShortcutTarget) {
 		switch (write.kind) {
 			case "key":
 				await deleteKey.mutateAsync(write.keyId);
-				return;
-			case "unbind":
-				await setAccountPolicy.mutateAsync({
-					accountRef: write.accountId,
-					policyId: null,
-				});
 				return;
 			case "serviceAccount":
 				await deleteServiceAccount.mutateAsync(write.serviceAccountId);

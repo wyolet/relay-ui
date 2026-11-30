@@ -1,4 +1,10 @@
 import { Link } from "@tanstack/react-router";
+import {
+	AccountLink,
+	AccountPolicyLink,
+	UNBOUND,
+} from "@/account-policy/AccountPolicy";
+import { useAccountPolicy } from "@/account-policy/useAccountPolicy";
 import { PlanIssueDot } from "@/diagnostics/DiagnosticDot";
 import type { KeyTableLine } from "@/keys/useKeysTable";
 import { useToggleKeyEnabled } from "@/keys/useToggleKeyEnabled";
@@ -10,12 +16,6 @@ import {
 	PRINCIPAL_KIND_LABELS,
 } from "@/lib/keyLines";
 import { cn } from "@/lib/utils";
-import {
-	AccountLink,
-	BoundPolicyLink,
-	UNBOUND,
-} from "@/policy-bindings/AccountPolicy";
-import { useAccountPolicy } from "@/policy-bindings/useAccountPolicy";
 import { OwnerLink } from "@/projects/OwnerLink";
 import { LastUsed } from "@/shared/LastUsed";
 import {
@@ -72,7 +72,7 @@ export function KeyRow({
 	onDelete: () => void;
 }) {
 	const { key: rk, usage, principal } = line;
-	const { account, binding, policy } = useAccountPolicy({
+	const { account, policyId, policy } = useAccountPolicy({
 		accountId: rk.spec.accountId ?? "",
 	});
 	const { setEnabled } = useToggleKeyEnabled();
@@ -122,17 +122,12 @@ export function KeyRow({
 				{account ? <AccountLink account={account} /> : <Dash />}
 			</span>
 			<span className="flex min-w-0 items-center gap-2">
-				{binding ? (
-					<>
-						<BoundPolicyLink
-							binding={binding}
-							policy={policy}
-							className="truncate hover:underline"
-						/>
-						{binding.spec.enabled === false && (
-							<QuietTag title="The binding is disabled">off</QuietTag>
-						)}
-					</>
+				{policyId ? (
+					<AccountPolicyLink
+						policyId={policyId}
+						policy={policy}
+						className="truncate hover:underline"
+					/>
 				) : (
 					<Dash title={account ? UNBOUND : undefined} />
 				)}

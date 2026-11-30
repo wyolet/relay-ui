@@ -8,7 +8,6 @@ import type { Account } from "@/api/hooks/accounts";
 import type { Pool } from "@/api/hooks/pools";
 import type { Key } from "@/api/types/key";
 import type { Policy } from "@/api/types/policy";
-import type { PolicyBinding } from "@/api/types/policyBinding";
 
 const SA = "sa-1";
 const LANE = "acct-lane";
@@ -17,10 +16,19 @@ const key = (id: string): Key => ({
 	metadata: { id, name: id },
 	spec: { principal: { kind: "serviceaccount", id: SA }, keyHash: "" },
 });
-const account: Account = {
+const lane = (policyId?: string): Account => ({
 	metadata: { id: LANE, name: LANE },
-	spec: { kind: "service", holder: { kind: "serviceaccount", id: SA } },
-};
+	spec: {
+		kind: "service",
+		holder: { kind: "serviceaccount", id: SA },
+		...(policyId ? { policyId } : {}),
+	},
+});
+const account = lane("pol-own");
+const other = (id: string, policyId: string): Account => ({
+	metadata: { id, name: id },
+	spec: { kind: "project", policyId },
+});
 const policy = (id: string, poolIds: string[] = []): Policy => ({
 	metadata: { id, name: id },
 	spec: { poolIds },
@@ -29,11 +37,6 @@ const pool = (id: string): Pool => ({
 	metadata: { id, name: id },
 	spec: { hostId: "h" },
 });
-const binding = (id: string, policyId: string, accountIds: string[]) =>
-	({
-		metadata: { id, name: id },
-		spec: { policyId, accountIds },
-	}) satisfies PolicyBinding;
 
 const own = policy("pol-own", ["pool-a"]);
 
@@ -42,7 +45,7 @@ function input(patch: Partial<RemovalInput> = {}): RemovalInput {
 		serviceAccount: { id: SA, label: "Indexer" },
 		keys: [key("k1"), key("k2")],
 		account,
-		bindings: [binding("b1", "pol-own", [LANE])],
+		accounts: [account],
 		labelledPolicies: [own],
 		labelledPools: [pool("pool-a")],
 		policies: [own],
@@ -54,11 +57,10 @@ function input(patch: Partial<RemovalInput> = {}): RemovalInput {
 const ids = (i: RemovalInput) => agentRemovalPlan(i).deletes.map((w) => w.id);
 
 describe("agentRemovalPlan", () => {
-	it("deletes keys, unbinds, then the service account, policy and pool", () => {
+	it("deletes keys, then the service account, policy and pool", () => {
 		expect(ids(input())).toEqual([
 			"key:k1",
 			"key:k2",
-			"unbind",
 			"service-account",
 			"policy:pol-own",
 			"pool:pool-a",
@@ -66,16 +68,19 @@ describe("agentRemovalPlan", () => {
 		expect(agentRemovalPlan(input()).kept).toEqual([]);
 	});
 
-	it("keeps a labelled policy another account is bound to, and its pool", () => {
+	it("keeps a labelled policy another account names, and its pool", () => {
 		const plan = agentRemovalPlan(
 			input({
-				bindings: [binding("b1", "pol-own", [LANE, "acct-x", "acct-y"])],
+				accounts: [
+					account,
+					other("acct-x", "pol-own"),
+					other("acct-y", "pol-own"),
+				],
 			}),
 		);
 		expect(plan.deletes.map((w) => w.id)).toEqual([
 			"key:k1",
 			"key:k2",
-			"unbind",
 			"service-account",
 		]);
 		expect(plan.kept).toEqual([
@@ -111,7 +116,6 @@ describe("agentRemovalPlan", () => {
 		expect(plan.deletes.map((w) => w.id)).toEqual([
 			"key:k1",
 			"key:k2",
-			"unbind",
 			"service-account",
 		]);
 		expect(plan.kept).toMatchObject([
@@ -126,10 +130,11 @@ describe("agentRemovalPlan", () => {
 		expect(plan.kept).toMatchObject([{ id: "pool-a", inUse: false }]);
 	});
 
-	it("an agent with no labelled rows and no binding loses its keys and itself", () => {
+	it("an agent with no labelled rows and no policy loses its keys and itself", () => {
 		const plan = agentRemovalPlan(
 			input({
-				bindings: [],
+				account: lane(),
+				accounts: [lane()],
 				labelledPolicies: [],
 				labelledPools: [],
 				policies: [],
@@ -143,18 +148,19 @@ describe("agentRemovalPlan", () => {
 		expect(plan.kept).toEqual([]);
 	});
 
-	it("unbinds from a shared policy without deleting it", () => {
+	it("leaves a shared policy it names alone", () => {
 		const shared = policy("pol-shared");
 		expect(
 			ids(
 				input({
-					bindings: [binding("b2", "pol-shared", [LANE, "acct-x"])],
+					account: lane("pol-shared"),
+					accounts: [lane("pol-shared"), other("acct-x", "pol-shared")],
 					labelledPolicies: [],
 					labelledPools: [],
 					policies: [shared],
 				}),
 			),
-		).toEqual(["key:k1", "key:k2", "unbind", "service-account"]);
+		).toEqual(["key:k1", "key:k2", "service-account"]);
 	});
 });
 

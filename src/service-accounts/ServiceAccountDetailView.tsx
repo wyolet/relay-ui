@@ -1,6 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Bot, Link2, ShieldCheck } from "lucide-react";
 import { CheckAccessButton } from "@/access-review/CheckAccessButton";
+import { AccountPolicy } from "@/account-policy/AccountPolicy";
+import { InheritedPolicies } from "@/account-policy/InheritedPolicies";
+import type { AccountRef } from "@/account-policy/useAccountPolicy";
 import {
 	serviceAccountReferencesQueryOptions,
 	useDeleteServiceAccount,
@@ -10,9 +13,6 @@ import {
 import { displayLabel } from "@/lib/displayLabel";
 import { serviceAccountOwner } from "@/lib/serviceAccountScope";
 import { EraseBodiesButton } from "@/logs/EraseBodiesButton";
-import { AccountPolicy } from "@/policy-bindings/AccountPolicy";
-import { InheritedPolicies } from "@/policy-bindings/InheritedPolicies";
-import type { AccountRef } from "@/policy-bindings/useAccountPolicy";
 import { ServiceAccountRail } from "@/service-accounts/ServiceAccountRail";
 import { useToggleServiceAccountEnabled } from "@/service-accounts/useToggleServiceAccountEnabled";
 import { BackLink } from "@/shared/BackLink";

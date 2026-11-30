@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
+import {
+	AccountLink,
+	AccountPolicyLink,
+	UNBOUND,
+} from "@/account-policy/AccountPolicy";
+import { useAccountPolicy } from "@/account-policy/useAccountPolicy";
 import type { ServiceAccount } from "@/api/types/serviceAccount";
 import { displayLabel } from "@/lib/displayLabel";
 import { serviceAccountOwner } from "@/lib/serviceAccountScope";
-import {
-	AccountLink,
-	BoundPolicyLink,
-	UNBOUND,
-} from "@/policy-bindings/AccountPolicy";
-import { useAccountPolicy } from "@/policy-bindings/useAccountPolicy";
 import { OwnerLink } from "@/projects/OwnerLink";
 import { useToggleServiceAccountEnabled } from "@/service-accounts/useToggleServiceAccountEnabled";
 import {
@@ -15,7 +15,6 @@ import {
 	LineColumns,
 	LineName,
 	LineRow,
-	QuietTag,
 	SwitchCell,
 } from "@/shared/LineGrid";
 import { RowMenu } from "@/shared/RowMenu";
@@ -47,7 +46,7 @@ export function ServiceAccountRow({
 	sa: ServiceAccount;
 	onDelete: () => void;
 }) {
-	const { account, binding, policy } = useAccountPolicy({
+	const { account, policyId, policy } = useAccountPolicy({
 		ownerOf: { kind: "serviceaccount", id: sa.metadata.id ?? "" },
 	});
 	const { setEnabled } = useToggleServiceAccountEnabled();
@@ -76,17 +75,12 @@ export function ServiceAccountRow({
 				{account ? <AccountLink account={account} /> : <Dash />}
 			</span>
 			<span className="flex min-w-0 items-center gap-2">
-				{binding ? (
-					<>
-						<BoundPolicyLink
-							binding={binding}
-							policy={policy}
-							className="truncate hover:underline"
-						/>
-						{binding.spec.enabled === false && (
-							<QuietTag title="The binding is disabled">off</QuietTag>
-						)}
-					</>
+				{policyId ? (
+					<AccountPolicyLink
+						policyId={policyId}
+						policy={policy}
+						className="truncate hover:underline"
+					/>
 				) : (
 					<Dash title={account ? UNBOUND : undefined} />
 				)}

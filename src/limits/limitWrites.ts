@@ -1,3 +1,10 @@
+import {
+	type OwnPolicyCase,
+	type OwnPolicyWrite,
+	ownPolicyWrites,
+	POLICY_SET_ABOVE_LINE,
+	type PolicySpecChange,
+} from "@/account-policy/ownPolicy";
 import type { BudgetSpec } from "@/api/hooks/budgets";
 import type { RateLimitSpec } from "@/api/types/ratelimit";
 import type { components } from "@/api/types.gen";
@@ -5,13 +12,6 @@ import type { BudgetMode, BudgetPeriod } from "@/budgets/budgetFormat";
 import { displayLabel } from "@/lib/displayLabel";
 import type { UnpricedGrant } from "@/lib/pricingMatrix";
 import { required } from "@/lib/required";
-import {
-	type OwnPolicyCase,
-	type OwnPolicyWrite,
-	ownPolicyWrites,
-	POLICY_SET_ABOVE_LINE,
-	type PolicySpecChange,
-} from "@/policy-bindings/ownPolicy";
 import {
 	easyRateLimitRules,
 	type RateLimitMeter,

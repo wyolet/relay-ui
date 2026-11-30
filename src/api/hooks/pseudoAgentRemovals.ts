@@ -80,7 +80,6 @@ export function useRemoveAgent() {
 				["accounts"],
 				["pools"],
 				["policies"],
-				["policy-bindings"],
 				["keys"],
 				["projects"],
 			]) {

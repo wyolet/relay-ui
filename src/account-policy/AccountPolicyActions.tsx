@@ -1,26 +1,21 @@
+import { AttachPolicyDialog } from "@/account-policy/AttachPolicyDialog";
+import { useAccountPolicyActions } from "@/account-policy/useAccountPolicyActions";
 import type { Account } from "@/api/hooks/accounts";
-import type { PolicyBinding } from "@/api/types/policyBinding";
 import { Button } from "@/components/ui/button";
-import { AttachPolicyDialog } from "@/policy-bindings/AttachPolicyDialog";
-import type { AttachEntity } from "@/policy-bindings/attachPolicy";
-import { useAccountPolicyActions } from "@/policy-bindings/useAccountPolicyActions";
 
 /** Attach, change or detach the policy on the entity's own account. */
 export function AccountPolicyActions({
-	entity,
+	entityLabel,
 	account,
-	binding,
 	policyLabel,
 }: {
-	entity: AttachEntity;
+	entityLabel: string;
 	account: Account;
-	binding: PolicyBinding | undefined;
 	policyLabel: string;
 }) {
 	const actions = useAccountPolicyActions({
-		entity,
+		entityLabel,
 		account,
-		binding,
 		policyLabel,
 	});
 	if (!actions.canAttach && !actions.canDetach) return null;
@@ -30,10 +25,10 @@ export function AccountPolicyActions({
 			{actions.canAttach && (
 				<Button
 					size="sm"
-					variant={binding ? "ghost" : "default"}
+					variant={actions.hasPolicy ? "ghost" : "default"}
 					onClick={actions.openDialog}
 				>
-					{binding ? "Change" : "Attach policy"}
+					{actions.hasPolicy ? "Change" : "Attach policy"}
 				</Button>
 			)}
 			{actions.canDetach && (
@@ -48,9 +43,8 @@ export function AccountPolicyActions({
 			)}
 			{actions.dialogOpen && (
 				<AttachPolicyDialog
-					entity={entity}
+					entityLabel={entityLabel}
 					account={account}
-					binding={binding}
 					onClose={actions.closeDialog}
 				/>
 			)}

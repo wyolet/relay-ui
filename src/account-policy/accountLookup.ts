@@ -1,20 +1,9 @@
-import { ACCOUNT_KIND_LABELS } from "@/accounts/accountView";
 import type { Account, AccountsListParams } from "@/api/hooks/accounts";
-import { ApiError } from "@/api/types/errors";
 import type { Policy } from "@/api/types/policy";
-import type { PolicyBinding } from "@/api/types/policyBinding";
 import type { components } from "@/api/types.gen";
 import { displayLabel } from "@/lib/displayLabel";
 
 export type AccountHolder = components["schemas"]["AccountHolder"];
-
-/** The binding that holds an account; an account sits in at most one. */
-export function accountBinding(
-	bindings: readonly PolicyBinding[],
-	accountId: string,
-): PolicyBinding | undefined {
-	return bindings.find((b) => (b.spec.accountIds ?? []).includes(accountId));
-}
 
 /** The open accounts a user or service account acts in. */
 export function heldAccounts(
@@ -90,26 +79,7 @@ export function ownAccount(
 	);
 }
 
-export function isDuplicateBinding(err: unknown): err is ApiError {
-	return (
-		err instanceof ApiError &&
-		err.status === 409 &&
-		err.body.code === "duplicate_binding"
-	);
-}
-
-/** 'Service account "CI"', how a duplicate_binding message names the refused account. */
-export function duplicateAccountName(
-	accounts: readonly Account[],
-	accountId: string,
-): string | undefined {
-	const account = accounts.find((a) => a.metadata.id === accountId);
-	return account
-		? `${ACCOUNT_KIND_LABELS[account.spec.kind]} account "${displayLabel(account.metadata)}"`
-		: undefined;
-}
-
-/** A binding's policy choices: those its owner may use, plus the one it names so an edit keeps it. */
+/** An account's policy choices: those its scope may use, plus the one it names so a change keeps it. */
 export interface PolicyOption {
 	value: string;
 	label: string;
@@ -117,7 +87,7 @@ export interface PolicyOption {
 	tierPreset: boolean;
 }
 
-export function bindingPolicyOptions(
+export function accountPolicyOptions(
 	usable: readonly Policy[],
 	all: readonly Policy[],
 	selectedId: string,
@@ -137,30 +107,4 @@ export function bindingPolicyOptions(
 		...options.filter((o) => !o.tierPreset),
 		...options.filter((o) => o.tierPreset),
 	];
-}
-
-export interface DuplicateAccount {
-	/** Id of the refused account, when the message names it. */
-	accountId: string | undefined;
-	message: string;
-}
-
-/**
- * A duplicate_binding message with its leading "account <id>" swapped for a
- * readable name; `name` resolves the id, undefined keeps it raw.
- */
-export function describeDuplicate(
-	message: string,
-	name: (accountId: string) => string | undefined,
-): DuplicateAccount {
-	const match = /^account (\S+) is already bound/.exec(message);
-	const accountId = match?.[1];
-	if (!accountId) return { accountId: undefined, message };
-	const readable = name(accountId);
-	return {
-		accountId,
-		message: readable
-			? message.replace(`account ${accountId}`, readable)
-			: message,
-	};
 }

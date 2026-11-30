@@ -31,7 +31,6 @@ export function useCreatePseudoAgent() {
 				["accounts"],
 				["pools"],
 				["policies"],
-				["policy-bindings"],
 				["keys"],
 				["projects"],
 			]) {

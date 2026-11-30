@@ -1,4 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
+import {
+	type AccountOwnerRef,
+	ownAccount,
+	ownAccountParams,
+} from "@/account-policy/accountLookup";
 import { type AccessWrite, heldShareId } from "@/agents/accessWrites";
 import { accountListQuery, useShareAccount } from "@/api/hooks/accounts";
 import { useCreatePool } from "@/api/hooks/pools";
@@ -6,11 +11,6 @@ import { isShareExists } from "@/api/types/errors";
 import type { components } from "@/api/types.gen";
 import { required } from "@/lib/required";
 import { slugWithSuffix } from "@/lib/slug";
-import {
-	type AccountOwnerRef,
-	ownAccount,
-	ownAccountParams,
-} from "@/policy-bindings/accountLookup";
 
 type Owner = components["schemas"]["Owner"];
 type AccountReceiver = components["schemas"]["AccountReceiver"];

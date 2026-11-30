@@ -34,7 +34,6 @@ const NOUNS: Record<string, readonly [string, string]> = {
 	model: ["model", "models"],
 	overlay: ["overlay", "overlays"],
 	policy: ["policy", "policies"],
-	"policy-binding": ["policy binding", "policy bindings"],
 	pool: ["pool", "pools"],
 	pricing: ["rate sheet", "rate sheets"],
 	project: ["project", "projects"],

@@ -5,44 +5,31 @@ import {
 } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { z } from "zod";
-import { accountListQueryOptions } from "@/api/hooks/accounts";
 import { bindingsListQueryOptions } from "@/api/hooks/bindings";
 import { budgetListQueryOptions } from "@/api/hooks/budgets";
-import { useCapabilities } from "@/api/hooks/capabilities";
 import { governanceQueryOptions } from "@/api/hooks/governance";
 import { hostKeysListQueryOptions } from "@/api/hooks/hostkeys";
 import { hostsListQueryOptions } from "@/api/hooks/hosts";
 import { keysListQueryOptions } from "@/api/hooks/keys";
 import { modelsListQueryOptions } from "@/api/hooks/models";
 import { policiesListQueryOptions } from "@/api/hooks/policies";
-import { policyBindingsListQuery } from "@/api/hooks/policyBindings";
-import { projectsListQueryOptions } from "@/api/hooks/projects";
 import { providersListQueryOptions } from "@/api/hooks/providers";
 import { rateLimitsListQueryOptions } from "@/api/hooks/ratelimits";
 import { BudgetsTable } from "@/budgets/BudgetsTable";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ORIGINS } from "@/lib/ownerFilter";
 import { PoliciesTable } from "@/policies/PoliciesTable";
-import {
-	PolicyBindingsTable,
-	toPolicyBindingsParams,
-} from "@/policy-bindings/PolicyBindingsTable";
 import { RateLimitsTable } from "@/rate-limits/RateLimitsTable";
 import { PageHeader } from "@/shared/PageHeader";
 import { PageLoader } from "@/shared/Spinner";
 
-const TABS = ["policies", "ratelimits", "budgets", "bindings"] as const;
+const TABS = ["policies", "ratelimits", "budgets"] as const;
 
 const searchSchema = z.object({
 	tab: z.enum(TABS).catch("policies").default("policies"),
 	// Custom / Provider on the policies and rate-limits tabs; provider presets
 	// start hidden, none picked shows both.
 	origin: z.array(z.enum(ORIGINS)).catch(["custom"]).default(["custom"]),
-	// The bindings tab's filters.
-	q: z.string().default(""),
-	project_id: z.string().catch("").default(""),
-	policy: z.string().catch("").default(""),
-	account: z.string().catch("").default(""),
 });
 
 export const Route = createFileRoute("/_authenticated/policies/")({
@@ -50,7 +37,7 @@ export const Route = createFileRoute("/_authenticated/policies/")({
 	// Defaults stay out of the URL.
 	search: { middlewares: [stripSearchParams(searchSchema.parse({}))] },
 	loaderDeps: ({ search }) => ({ ...search }),
-	loader: ({ context, deps }) => {
+	loader: ({ context }) => {
 		const { queryClient } = context;
 		void queryClient.prefetchQuery(hostKeysListQueryOptions);
 		void queryClient.prefetchQuery(hostsListQueryOptions);
@@ -59,13 +46,6 @@ export const Route = createFileRoute("/_authenticated/policies/")({
 		void queryClient.prefetchQuery(keysListQueryOptions);
 		void queryClient.prefetchQuery(providersListQueryOptions);
 		void queryClient.prefetchQuery(budgetListQueryOptions);
-		if (deps.tab === "bindings") {
-			void queryClient.prefetchQuery(
-				policyBindingsListQuery(toPolicyBindingsParams(deps)),
-			);
-			void queryClient.prefetchQuery(projectsListQueryOptions);
-			void queryClient.prefetchQuery(accountListQueryOptions);
-		}
 		return Promise.all([
 			queryClient.ensureQueryData(policiesListQueryOptions),
 			queryClient.ensureQueryData(rateLimitsListQueryOptions),
@@ -78,7 +58,6 @@ export const Route = createFileRoute("/_authenticated/policies/")({
 function PoliciesPage() {
 	const navigate = useNavigate({ from: "/policies" });
 	const search = Route.useSearch();
-	const canListBindings = useCapabilities()["policy-bindings"];
 
 	function setTab(value: unknown) {
 		const tab = TABS.find((t) => t === value) ?? "policies";
@@ -90,7 +69,7 @@ function PoliciesPage() {
 			<div>
 				<PageHeader
 					title="Policies"
-					description="Bundle upstream credentials, allowed models, and rate limits, then bind them to accounts."
+					description="Bundle upstream credentials, allowed models, and rate limits, then attach them to accounts."
 				/>
 				<Tabs value={search.tab} onValueChange={setTab} className="mb-4">
 					<TabsList variant="underline">
@@ -103,11 +82,6 @@ function PoliciesPage() {
 						<TabsTrigger value="budgets" className="px-3 h-9">
 							Budgets
 						</TabsTrigger>
-						{canListBindings && (
-							<TabsTrigger value="bindings" className="px-3 h-9">
-								Bindings
-							</TabsTrigger>
-						)}
 					</TabsList>
 				</Tabs>
 				{search.tab === "policies" && <PoliciesTable />}
@@ -115,11 +89,6 @@ function PoliciesPage() {
 				{search.tab === "budgets" && (
 					<Suspense fallback={<PageLoader className="min-h-[40vh]" />}>
 						<BudgetsTable />
-					</Suspense>
-				)}
-				{search.tab === "bindings" && (
-					<Suspense fallback={<PageLoader className="min-h-[40vh]" />}>
-						<PolicyBindingsTable />
 					</Suspense>
 				)}
 			</div>

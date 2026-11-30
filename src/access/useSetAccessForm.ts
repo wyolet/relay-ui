@@ -242,8 +242,6 @@ export function useSetAccessForm(
 			opened.path === "chain"
 				? currentPolicyLine(opened.policyCase, target.label)
 				: pseudoCurrentLine(opened.accessCase, opened.policyName, target.label),
-		bindingOffLine:
-			opened.path === "oneRequest" ? opened.bindingOffLine : undefined,
 		hiddenPoolsLine:
 			opened.path === "oneRequest"
 				? hiddenPoolsLine(opened.prefill.hiddenPools)

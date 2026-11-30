@@ -23,21 +23,26 @@ import { OwnerLink } from "@/projects/OwnerLink";
 import { BackLink } from "@/shared/BackLink";
 import { logoSize } from "@/shared/CatalogIcon";
 import { DeleteConfirm } from "@/shared/DeleteConfirm";
-import { DetailCard, DetailEmpty, DetailRow } from "@/shared/DetailCard";
+import { DetailCard, DetailRow } from "@/shared/DetailCard";
 import { DetailHeaderActions } from "@/shared/DetailHeaderActions";
 import { DetailPageHeader } from "@/shared/DetailPageHeader";
 import { ShortId } from "@/shared/ShortId";
-import { StatusBadge, StatusInline } from "@/shared/StatusBadge";
+import { StatusBadge } from "@/shared/StatusBadge";
 
 const hintClass = "mt-0.5 text-[11px] text-muted-foreground leading-snug";
 
-/** `keysCard` is a provider account's keys, owned by the host-keys domain. */
+/**
+ * `keysCard` is a provider account's keys, owned by the host-keys domain;
+ * `policyRow` its policy row, owned by the account-policy domain.
+ */
 export function AccountDetailView({
 	name,
 	keysCard,
+	policyRow,
 }: {
 	name: string;
 	keysCard: ReactNode;
+	policyRow: ReactNode;
 }) {
 	const navigate = useNavigate();
 	const {
@@ -46,7 +51,6 @@ export function AccountDetailView({
 		holder,
 		ownerUser,
 		ownerIsOrganization,
-		binding,
 		limits,
 		sharedBy,
 		source,
@@ -205,37 +209,7 @@ export function AccountDetailView({
 				</DetailCard>
 
 				<DetailCard title="Policy" icon={Shield}>
-					{binding ? (
-						<dl className="divide-y divide-border">
-							<DetailRow label="Policy">
-								{binding.policy ? (
-									<Link
-										to="/policies/$name"
-										params={{ name: binding.policy.name }}
-										className="hover:underline"
-									>
-										{binding.policy.label}
-									</Link>
-								) : (
-									<span className="text-muted-foreground">Not visible</span>
-								)}
-							</DetailRow>
-							<DetailRow label="Binding">
-								<span className="inline-flex items-center gap-2">
-									<Link
-										to="/policy-bindings/$name"
-										params={{ name: binding.name }}
-										className="hover:underline"
-									>
-										{binding.label}
-									</Link>
-									<StatusInline enabled={binding.enabled} />
-								</span>
-							</DetailRow>
-						</dl>
-					) : (
-						<DetailEmpty>No policy binding names this account.</DetailEmpty>
-					)}
+					<dl className="divide-y divide-border">{policyRow}</dl>
 				</DetailCard>
 
 				<EffectiveLimits state={limits} />

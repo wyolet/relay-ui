@@ -49,7 +49,6 @@ export function useCreatePseudoLimits() {
 				["budgets"],
 				["ratelimits"],
 				["policies"],
-				["policy-bindings"],
 				["accounts"],
 			]) {
 				void queryClient.invalidateQueries({ queryKey: key });

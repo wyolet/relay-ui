@@ -1,4 +1,9 @@
 import { useRef, useState } from "react";
+import type { OwnPolicyCase } from "@/account-policy/ownPolicy";
+import {
+	type OwnPolicyProgress,
+	useOwnPolicyWrites,
+} from "@/account-policy/useOwnPolicyWrites";
 import { useCreateBudget } from "@/api/hooks/budgets";
 import { useCreateRateLimit } from "@/api/hooks/ratelimits";
 import { useWriteRunner } from "@/hooks/useWriteRunner";
@@ -16,11 +21,6 @@ import {
 	withBudgetLink,
 	withRateLimitLink,
 } from "@/limits/limitWrites";
-import type { OwnPolicyCase } from "@/policy-bindings/ownPolicy";
-import {
-	type OwnPolicyProgress,
-	useOwnPolicyWrites,
-} from "@/policy-bindings/useOwnPolicyWrites";
 
 export interface LimitSettings {
 	target: LimitTarget;

@@ -76,7 +76,7 @@ export const NAV_GROUPS: NavGroup[] = [
 				to: "/policies",
 				label: "Policies",
 				icon: ShieldCheck,
-				prefix: ["/policies", "/policy-bindings"],
+				prefix: "/policies",
 				capability: "policies",
 			},
 			{

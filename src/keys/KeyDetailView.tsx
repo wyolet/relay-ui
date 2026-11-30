@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Building2, KeyRound, RotateCw } from "lucide-react";
 import { useState } from "react";
+import { AccountPolicy } from "@/account-policy/AccountPolicy";
 import { AccountHolderLink } from "@/accounts/AccountHolderLink";
 import { EffectiveLimits } from "@/accounts/EffectiveLimits";
 import { useKeyEffectiveLimits } from "@/accounts/useEffectiveLimits";
@@ -12,7 +13,6 @@ import { usePlanDiagnostics } from "@/diagnostics/usePlanDiagnostics";
 import { KeyRotateDialog } from "@/keys/KeyRotateDialog";
 import { useToggleKeyEnabled } from "@/keys/useToggleKeyEnabled";
 import { displayLabel } from "@/lib/displayLabel";
-import { AccountPolicy } from "@/policy-bindings/AccountPolicy";
 import { BackLink } from "@/shared/BackLink";
 import { CopyableValue } from "@/shared/CopyableValue";
 import { DeleteConfirm } from "@/shared/DeleteConfirm";

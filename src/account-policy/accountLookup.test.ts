@@ -1,12 +1,9 @@
 import { describe, expect, it } from "bun:test";
 import { accountLabel } from "@/accounts/accountView";
 import type { Account } from "@/api/hooks/accounts";
-import type { PolicyBinding } from "@/api/types/policyBinding";
 import type { components } from "@/api/types.gen";
 import {
-	accountBinding,
 	defaultLane,
-	describeDuplicate,
 	heldAccounts,
 	laneAccounts,
 	ownAccount,
@@ -91,49 +88,6 @@ describe("ownAccount", () => {
 
 	it("finds a service account's by holder", () => {
 		expect(ownAccount(all, { kind: "serviceaccount", id: "sa1" })).toBe(saAcct);
-	});
-});
-
-describe("accountBinding", () => {
-	const binding: PolicyBinding = {
-		metadata: { id: "b1", name: "b1" },
-		spec: { policyId: "pol", accountIds: ["sa-ci"] },
-	};
-
-	it("finds the binding listing the account", () => {
-		expect(accountBinding([binding], "sa-ci")).toBe(binding);
-		expect(accountBinding([binding], "team-a")).toBeUndefined();
-	});
-});
-
-describe("describeDuplicate", () => {
-	const message =
-		'account a1 is already bound by policy binding "ci"; an account is bound to one policy';
-
-	it("names the refused account", () => {
-		expect(
-			describeDuplicate(message, (id) =>
-				id === "a1" ? 'Service account "sa-ci"' : undefined,
-			),
-		).toEqual({
-			accountId: "a1",
-			message:
-				'Service account "sa-ci" is already bound by policy binding "ci"; an account is bound to one policy',
-		});
-	});
-
-	it("keeps the raw id when the account is unknown", () => {
-		expect(describeDuplicate(message, () => undefined)).toEqual({
-			accountId: "a1",
-			message,
-		});
-	});
-
-	it("passes other messages through", () => {
-		expect(describeDuplicate("already bound", () => "x")).toEqual({
-			accountId: undefined,
-			message: "already bound",
-		});
 	});
 });
 

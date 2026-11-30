@@ -3,7 +3,6 @@ import type {
 	Reachable,
 	ReachRef,
 } from "@/api/hooks/reachable";
-import type { PolicyBinding } from "@/api/types/policyBinding";
 import type { CatalogRef } from "@/lib/catalogRef";
 import { parseValidRefs } from "@/lib/catalogRefToggle";
 import {
@@ -68,19 +67,6 @@ export function draftReachRequest(
 		poolIds: everyCredential ? [] : poolIds,
 		...(account ? { account } : {}),
 	};
-}
-
-/** The accounts `policyId` governs, in binding order; a disabled binding governs none. */
-export function boundAccountIds(
-	bindings: readonly Pick<PolicyBinding, "spec">[],
-	policyId: string,
-): string[] {
-	const ids = bindings.flatMap((b) =>
-		b.spec.policyId === policyId && b.spec.enabled !== false
-			? (b.spec.accountIds ?? [])
-			: [],
-	);
-	return unique(ids);
 }
 
 /** Which bound account the reach was read for, when the policy has more than one. */

@@ -1,4 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
+import { type Ladder, scopeName, toLadder } from "@/account-policy/ladder";
+import {
+	type AccountRef,
+	useAccountPolicy,
+} from "@/account-policy/useAccountPolicy";
 import { ACCOUNT_KIND_LABELS } from "@/accounts/accountView";
 import { hasLimitsView } from "@/accounts/limitsView";
 import {
@@ -7,15 +12,10 @@ import {
 } from "@/api/hooks/accounts";
 import { policiesListQueryOptions } from "@/api/hooks/policies";
 import { displayLabel } from "@/lib/displayLabel";
-import { type Ladder, scopeName, toLadder } from "@/policy-bindings/ladder";
-import {
-	type AccountRef,
-	useAccountPolicy,
-} from "@/policy-bindings/useAccountPolicy";
 
 /** The policies above the account, from its limits read; undefined while loading or when the read fails. */
 export function useInheritedPolicies(ref: AccountRef): Ladder | undefined {
-	const { account, binding } = useAccountPolicy(ref);
+	const { account, policyId } = useAccountPolicy(ref);
 	const accounts = useQuery({ ...accountListQueryOptions, retry: false });
 	const policies = useQuery(policiesListQueryOptions);
 	const { data } = useAccountLimits(
@@ -42,6 +42,6 @@ export function useInheritedPolicies(ref: AccountRef): Ladder | undefined {
 				return p.name ?? "Organization policy";
 			},
 		},
-		binding !== undefined,
+		policyId !== undefined,
 	);
 }

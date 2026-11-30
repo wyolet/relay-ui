@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import type { AccountRef } from "@/policy-bindings/useAccountPolicy";
-import { useInheritedPolicies } from "@/policy-bindings/useInheritedPolicies";
+import type { AccountRef } from "@/account-policy/useAccountPolicy";
+import { useInheritedPolicies } from "@/account-policy/useInheritedPolicies";
 import { DetailRow } from "@/shared/DetailCard";
 
 /** A detail-card row naming the policies a request in the account also passes, from the accounts above it. */

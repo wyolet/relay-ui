@@ -16,7 +16,7 @@ import {
 	type AccessFormStep,
 	useSetAccessForm,
 } from "@/access/useSetAccessForm";
-import { PolicySetAbove } from "@/policy-bindings/PolicyLine";
+import { PolicySetAbove } from "@/account-policy/PolicyLine";
 import { PageLoader } from "@/shared/Spinner";
 import { StepForm } from "@/shared/StepForm";
 import { ShortcutHeader } from "@/shortcuts/ShortcutHeader";

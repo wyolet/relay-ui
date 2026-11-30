@@ -6,7 +6,6 @@ import type {
 	ReachRef,
 } from "@/api/hooks/reachable";
 import {
-	boundAccountIds,
 	boundAccountNote,
 	draftReachRequest,
 	draftReachView,
@@ -146,33 +145,6 @@ describe("draftReachRequest", () => {
 	it("sends nothing without an owner, or with the switch off and no pool", () => {
 		expect(draftReachRequest(undefined, true, [])).toBeUndefined();
 		expect(draftReachRequest("user:u1", false, [], "a1")).toBeUndefined();
-	});
-});
-
-describe("boundAccountIds", () => {
-	const binding = (
-		policyId: string,
-		accountIds: string[] | null,
-		enabled?: boolean,
-	) => ({ spec: { policyId, accountIds, enabled } });
-
-	it("lists the policy's accounts once each, in binding order", () => {
-		expect(
-			boundAccountIds(
-				[
-					binding("pol", ["a2", "a1"]),
-					binding("other", ["a3"]),
-					binding("pol", ["a1", "a4"]),
-					binding("pol", null),
-				],
-				"pol",
-			),
-		).toEqual(["a2", "a1", "a4"]);
-	});
-
-	it("skips disabled bindings, and is empty for an unbound policy", () => {
-		expect(boundAccountIds([binding("pol", ["a1"], false)], "pol")).toEqual([]);
-		expect(boundAccountIds([], "pol")).toEqual([]);
 	});
 });
 
