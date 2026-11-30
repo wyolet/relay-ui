@@ -1,190 +1,11 @@
-import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { ResourceLink } from "./ResourceLink";
 import {
 	kindCount,
 	type ReferringKind,
 	type ReferringRow,
 } from "./referringKinds";
 import { useReferringLabels } from "./useReferringLabels";
-
-const LINK = "min-w-0 truncate text-foreground hover:underline";
-
-function RowName({
-	row,
-	label,
-	newTab,
-}: {
-	row: ReferringRow;
-	label: string;
-	newTab: boolean;
-}) {
-	const params = { name: row.name };
-	const target = newTab ? "_blank" : undefined;
-	switch (row.kind) {
-		case "key":
-			return (
-				<Link to="/keys/$name" params={params} className={LINK} target={target}>
-					{label}
-				</Link>
-			);
-		case "service-account":
-			return (
-				<Link
-					to="/service-accounts/$name"
-					params={params}
-					className={LINK}
-					target={target}
-				>
-					{label}
-				</Link>
-			);
-		case "account":
-			return (
-				<Link
-					to="/accounts/$name"
-					params={params}
-					className={LINK}
-					target={target}
-				>
-					{label}
-				</Link>
-			);
-		case "host-key":
-			return (
-				<Link
-					to="/host-keys/$name"
-					params={params}
-					className={LINK}
-					target={target}
-				>
-					{label}
-				</Link>
-			);
-		case "pool":
-			return (
-				<Link
-					to="/pools/$name"
-					params={params}
-					className={LINK}
-					target={target}
-				>
-					{label}
-				</Link>
-			);
-		case "policy":
-			return (
-				<Link
-					to="/policies/$name"
-					params={params}
-					className={LINK}
-					target={target}
-				>
-					{label}
-				</Link>
-			);
-		case "budget":
-			return (
-				<Link
-					to="/policies/budgets/$name"
-					params={params}
-					className={LINK}
-					target={target}
-				>
-					{label}
-				</Link>
-			);
-		case "rate-limit":
-			return (
-				<Link
-					to="/policies/rate-limits/$name"
-					params={params}
-					className={LINK}
-					target={target}
-				>
-					{label}
-				</Link>
-			);
-		case "policy-binding":
-			return (
-				<Link
-					to="/policy-bindings/$name"
-					params={params}
-					className={LINK}
-					target={target}
-				>
-					{label}
-				</Link>
-			);
-		case "team":
-			return (
-				<Link
-					to="/teams/$name"
-					params={params}
-					className={LINK}
-					target={target}
-				>
-					{label}
-				</Link>
-			);
-		case "project":
-			return (
-				<Link
-					to="/projects/$name"
-					params={params}
-					className={LINK}
-					target={target}
-				>
-					{label}
-				</Link>
-			);
-		case "group":
-			return (
-				<Link
-					to="/groups/$name"
-					params={params}
-					className={LINK}
-					target={target}
-				>
-					{label}
-				</Link>
-			);
-		case "role":
-			return (
-				<Link
-					to="/roles/$name"
-					params={params}
-					className={LINK}
-					target={target}
-				>
-					{label}
-				</Link>
-			);
-		case "role-binding":
-			return (
-				<Link
-					to="/role-bindings/$name"
-					params={params}
-					className={LINK}
-					target={target}
-				>
-					{label}
-				</Link>
-			);
-		case "user":
-			return (
-				<Link
-					to="/users/$id"
-					params={{ id: row.id }}
-					className={LINK}
-					target={target}
-				>
-					{label}
-				</Link>
-			);
-		default:
-			return <span className="min-w-0 truncate text-foreground">{label}</span>;
-	}
-}
 
 /** "Owned by it, runs under it". */
 function reasonText(reasons: readonly string[]): string {
@@ -219,11 +40,14 @@ export function ReferringRows({
 								key={row.id}
 								className="flex items-baseline justify-between gap-4 py-1.5 text-label"
 							>
-								<RowName
-									row={row}
-									label={labels.get(`${row.kind}:${row.id}`) ?? row.name}
+								<ResourceLink
+									kind={row.kind}
+									id={row.id}
+									name={row.name}
 									newTab={newTab}
-								/>
+								>
+									{labels.get(`${row.kind}:${row.id}`) ?? row.name}
+								</ResourceLink>
 								<span className="shrink-0 text-right text-meta text-ink-2">
 									{reasonText(row.reasons)}
 									{marker?.(row)}

@@ -3,6 +3,7 @@ import type { Key } from "@/api/types/key";
 import {
 	type KeyLine,
 	keyExpiry,
+	keyStateLine,
 	principalName,
 	sortKeyLines,
 } from "./keyLines";
@@ -149,5 +150,32 @@ describe("principalName", () => {
 		expect(principalName({ id: "abcdef123", kind: "user" }, labels)).toBe(
 			"abcdef…",
 		);
+	});
+});
+
+describe("keyStateLine", () => {
+	const key = (spec: Partial<Key["spec"]>): Key => ({
+		metadata: { name: "k" },
+		spec: { keyHash: "h", principal: { id: "p", kind: "user" }, ...spec },
+	});
+	it("names a disabled key before its expiry", () => {
+		expect(
+			keyStateLine(
+				key({ enabled: false, expiresAt: "2026-11-01T00:00:00Z" }),
+				NOW,
+			),
+		).toBe("Disabled");
+	});
+	it("words the expiry", () => {
+		expect(keyStateLine(key({}), NOW)).toBe("Never expires");
+		expect(keyStateLine(key({ expiresAt: "2026-11-01T00:00:00Z" }), NOW)).toBe(
+			"Expired",
+		);
+		expect(
+			keyStateLine(
+				key({ expiresAt: new Date(NOW + 3 * DAY).toISOString() }),
+				NOW,
+			),
+		).toBe("Expires in 3 days");
 	});
 });

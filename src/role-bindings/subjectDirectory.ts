@@ -44,20 +44,28 @@ export function subjectFilterOptions(dir: SubjectDirectory): FilterOption[] {
 	];
 }
 
-/** Kind "User", label "alice"; a subject the caller can't look up keeps its raw id or name. */
-export function subjectDisplay(
+/** The directory row a subject names: a group by name or id, the others by id. */
+export function findSubject(
 	s: Subject,
 	dir: SubjectDirectory,
-): { kind: string; label: string; known: boolean } {
+): Named | undefined {
 	const rows =
 		s.kind === "user"
 			? dir.users
 			: s.kind === "group"
 				? dir.groups
 				: dir.serviceAccounts;
-	const row = rows.find((r) =>
+	return rows.find((r) =>
 		s.kind === "group" ? r.name === s.name || r.id === s.id : r.id === s.id,
 	);
+}
+
+/** Kind "User", label "alice"; a subject the caller can't look up keeps its raw id or name. */
+export function subjectDisplay(
+	s: Subject,
+	dir: SubjectDirectory,
+): { kind: string; label: string; known: boolean } {
+	const row = findSubject(s, dir);
 	return {
 		kind: KIND_LABEL[s.kind],
 		label: row ? row.label : (s.name ?? s.id ?? ""),

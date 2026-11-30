@@ -120,3 +120,12 @@ export function keyExpiry(
 		return { text: `in ${plural(Math.round(days / 30), "month")}`, tone };
 	return { text: `in ${plural(Math.round(days / 365), "year")}`, tone };
 }
+
+/** A key's state in a short line: "Disabled", "Expired", "Expires in 3 days", "Never expires". */
+export function keyStateLine(key: Key, now: number): string {
+	if (key.spec.enabled === false) return "Disabled";
+	const { text, tone } = keyExpiry(key.spec.expiresAt, now);
+	if (tone === "never") return "Never expires";
+	if (tone === "expired") return text;
+	return `Expires ${text}`;
+}

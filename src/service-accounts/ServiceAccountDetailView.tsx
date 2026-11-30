@@ -13,13 +13,14 @@ import { EraseBodiesButton } from "@/logs/EraseBodiesButton";
 import { AccountPolicy } from "@/policy-bindings/AccountPolicy";
 import { InheritedPolicies } from "@/policy-bindings/InheritedPolicies";
 import type { AccountRef } from "@/policy-bindings/useAccountPolicy";
-import { OwnerLink } from "@/projects/OwnerLink";
+import { ServiceAccountRail } from "@/service-accounts/ServiceAccountRail";
 import { useToggleServiceAccountEnabled } from "@/service-accounts/useToggleServiceAccountEnabled";
 import { BackLink } from "@/shared/BackLink";
 import { DeleteConfirm } from "@/shared/DeleteConfirm";
-import { DetailCard, DetailRow } from "@/shared/DetailCard";
+import { DetailCard } from "@/shared/DetailCard";
 import { DetailHeaderActions } from "@/shared/DetailHeaderActions";
 import { DetailPageHeader } from "@/shared/DetailPageHeader";
+import { DetailWithRail } from "@/shared/DetailRail";
 import { ReferencesList } from "@/shared/ReferencesList";
 import { StatusBadge } from "@/shared/StatusBadge";
 import { useConfirmedDelete } from "@/shared/useConfirmedDelete";
@@ -99,12 +100,9 @@ export function ServiceAccountDetailView({ name }: { name: string }) {
 				</DetailHeaderActions>
 			</DetailPageHeader>
 
-			<div className="flex flex-col gap-5">
+			<DetailWithRail rail={<ServiceAccountRail sa={sa} />}>
 				<DetailCard title="Configuration" icon={ShieldCheck}>
 					<dl className="divide-y divide-border">
-						<DetailRow label="Owner">
-							<OwnerLink owner={owner} showUser />
-						</DetailRow>
 						<AccountPolicy
 							accountRef={accountRef}
 							{...(owner
@@ -121,19 +119,19 @@ export function ServiceAccountDetailView({ name }: { name: string }) {
 						empty="Nothing points at this service account yet."
 					/>
 				</DetailCard>
+			</DetailWithRail>
 
-				{del.target && (
-					<DeleteConfirm
-						resourceName={del.target.name}
-						onConfirm={() => void del.confirm()}
-						onCancel={del.cancel}
-						isPending={del.isPending}
-						error={del.error}
-						blocking={del.blocking}
-						checking={del.checking}
-					/>
-				)}
-			</div>
+			{del.target && (
+				<DeleteConfirm
+					resourceName={del.target.name}
+					onConfirm={() => void del.confirm()}
+					onCancel={del.cancel}
+					isPending={del.isPending}
+					error={del.error}
+					blocking={del.blocking}
+					checking={del.checking}
+				/>
+			)}
 		</div>
 	);
 }

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Boxes, Building2, Link2, Users } from "lucide-react";
+import { Building2, Link2, Users } from "lucide-react";
 import { useProjectsInTeam } from "@/api/hooks/projects";
 import {
 	teamReferencesQueryOptions,
@@ -14,14 +14,16 @@ import { ScopeRoleBindingsCard } from "@/role-bindings/ScopeRoleBindingsCard";
 import { BackLink } from "@/shared/BackLink";
 import { Chip } from "@/shared/Chip";
 import { DeleteConfirm } from "@/shared/DeleteConfirm";
-import { DetailCard, DetailEmpty, DetailListRow } from "@/shared/DetailCard";
+import { DetailCard } from "@/shared/DetailCard";
 import { DetailHeaderActions } from "@/shared/DetailHeaderActions";
 import { DetailPageHeader } from "@/shared/DetailPageHeader";
+import { DetailWithRail } from "@/shared/DetailRail";
 import { ReferencesList } from "@/shared/ReferencesList";
 import { StatusBadge } from "@/shared/StatusBadge";
 import { useConfirmedDelete } from "@/shared/useConfirmedDelete";
 import { ShortcutActions } from "@/shortcuts/ShortcutActions";
 import { ScopeSpendCard } from "@/teams/ScopeSpendCard";
+import { TeamRail } from "@/teams/TeamRail";
 import { useToggleTeamEnabled } from "@/teams/useToggleTeamEnabled";
 
 export function TeamDetailView({ name }: { name: string }) {
@@ -94,7 +96,7 @@ export function TeamDetailView({ name }: { name: string }) {
 				</DetailHeaderActions>
 			</DetailPageHeader>
 
-			<div className="flex flex-col gap-5">
+			<DetailWithRail rail={<TeamRail team={team} />}>
 				{labels.length > 0 && (
 					<DetailCard title="Labels" icon={Users}>
 						<div className="flex flex-wrap gap-1.5">
@@ -137,39 +139,6 @@ export function TeamDetailView({ name }: { name: string }) {
 					}}
 				/>
 
-				<DetailCard
-					title="Projects"
-					icon={Boxes}
-					action={
-						<Link
-							to="/projects/new"
-							search={{ team_id: teamId }}
-							className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
-						>
-							New project
-						</Link>
-					}
-				>
-					{projectItems.length === 0 ? (
-						<DetailEmpty>This team has no projects yet.</DetailEmpty>
-					) : (
-						<ul className="divide-y divide-border">
-							{projectItems.map((p) => (
-								<DetailListRow key={p.metadata.name}>
-									<Link
-										to="/projects/$name"
-										params={{ name: p.metadata.name }}
-										className="text-foreground hover:underline"
-									>
-										{displayLabel(p.metadata)}
-									</Link>
-									<StatusBadge enabled={p.spec.enabled !== false} />
-								</DetailListRow>
-							))}
-						</ul>
-					)}
-				</DetailCard>
-
 				<ScopeRoleBindingsCard scopeKind="team" scopeId={teamId} />
 
 				<DetailCard title="References" icon={Link2}>
@@ -178,19 +147,19 @@ export function TeamDetailView({ name }: { name: string }) {
 						empty="Nothing points at this team yet."
 					/>
 				</DetailCard>
+			</DetailWithRail>
 
-				{del.target && (
-					<DeleteConfirm
-						resourceName={del.target.name}
-						onConfirm={() => void del.confirm()}
-						onCancel={del.cancel}
-						isPending={del.isPending}
-						error={del.error}
-						blocking={del.blocking}
-						checking={del.checking}
-					/>
-				)}
-			</div>
+			{del.target && (
+				<DeleteConfirm
+					resourceName={del.target.name}
+					onConfirm={() => void del.confirm()}
+					onCancel={del.cancel}
+					isPending={del.isPending}
+					error={del.error}
+					blocking={del.blocking}
+					checking={del.checking}
+				/>
+			)}
 		</div>
 	);
 }

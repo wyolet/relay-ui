@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Bot, Boxes, KeyRound, Link2, ShieldCheck, Users } from "lucide-react";
+import { Boxes, KeyRound, Link2, ShieldCheck, Users } from "lucide-react";
 import { useKeysForPrincipals } from "@/api/hooks/keys";
 import { useProjectPolicies } from "@/api/hooks/policies";
 import { usePolicyBindingsOwnedBy } from "@/api/hooks/policyBindings";
@@ -10,13 +10,13 @@ import {
 	useProjectReferences,
 } from "@/api/hooks/projects";
 import { useServiceAccountsInProject } from "@/api/hooks/serviceAccounts";
-import { useTeams } from "@/api/hooks/teams";
 import { resolveWindow, useScopeSpend } from "@/api/hooks/usage";
 import { displayLabel } from "@/lib/displayLabel";
 import { EraseBodiesButton } from "@/logs/EraseBodiesButton";
 import { AccountChips } from "@/policy-bindings/AccountChips";
 import { AccountPolicy } from "@/policy-bindings/AccountPolicy";
 import { InheritedPolicies } from "@/policy-bindings/InheritedPolicies";
+import { ProjectRail } from "@/projects/ProjectRail";
 import { useToggleProjectEnabled } from "@/projects/useToggleProjectEnabled";
 import { ScopeRoleBindingsCard } from "@/role-bindings/ScopeRoleBindingsCard";
 import { BackLink } from "@/shared/BackLink";
@@ -30,6 +30,7 @@ import {
 } from "@/shared/DetailCard";
 import { DetailHeaderActions } from "@/shared/DetailHeaderActions";
 import { DetailPageHeader } from "@/shared/DetailPageHeader";
+import { DetailWithRail } from "@/shared/DetailRail";
 import { ReferencesList } from "@/shared/ReferencesList";
 import { StatusBadge } from "@/shared/StatusBadge";
 import { useConfirmedDelete } from "@/shared/useConfirmedDelete";
@@ -39,7 +40,6 @@ import { ScopeSpendCard } from "@/teams/ScopeSpendCard";
 export function ProjectDetailView({ name }: { name: string }) {
 	const { data: project } = useProject(name);
 	const { data: refs } = useProjectReferences(project.metadata.id);
-	const { data: teamsData } = useTeams();
 	const projectId = project.metadata.id ?? "";
 	const serviceAccounts = useServiceAccountsInProject(projectId);
 	const serviceAccountIds = (serviceAccounts.data?.items ?? [])
@@ -65,9 +65,6 @@ export function ProjectDetailView({ name }: { name: string }) {
 
 	const enabled = project.spec.enabled !== false;
 	const labels = Object.entries(project.metadata.labels ?? {});
-	const team = (teamsData.items ?? []).find(
-		(t) => t.metadata.id === project.spec.teamId,
-	);
 	const serviceAccountNames = new Map(
 		(serviceAccounts.data?.items ?? []).map((sa) => [
 			sa.metadata.id ?? "",
@@ -125,24 +122,9 @@ export function ProjectDetailView({ name }: { name: string }) {
 				</DetailHeaderActions>
 			</DetailPageHeader>
 
-			<div className="flex flex-col gap-5">
+			<DetailWithRail rail={<ProjectRail project={project} />}>
 				<DetailCard title="Configuration" icon={Users}>
 					<dl className="divide-y divide-border">
-						<DetailRow label="Team">
-							{team ? (
-								<Link
-									to="/teams/$name"
-									params={{ name: team.metadata.name }}
-									className="text-foreground hover:underline"
-								>
-									{displayLabel(team.metadata)}
-								</Link>
-							) : (
-								<code className="font-mono text-[11px]">
-									{project.spec.teamId}
-								</code>
-							)}
-						</DetailRow>
 						<AccountPolicy
 							accountRef={{ ownerOf: { kind: "project", id: projectId } }}
 							attach={{
@@ -171,27 +153,6 @@ export function ProjectDetailView({ name }: { name: string }) {
 					breakdownLabel="By model"
 					renderKey={(key) => <span className="font-mono">{key || "—"}</span>}
 				/>
-
-				<DetailCard title="Service accounts" icon={Bot}>
-					{(serviceAccounts.data?.items ?? []).length === 0 ? (
-						<DetailEmpty>This project has no service accounts yet.</DetailEmpty>
-					) : (
-						<ul className="divide-y divide-border">
-							{(serviceAccounts.data?.items ?? []).map((sa) => (
-								<DetailListRow key={sa.metadata.name}>
-									<Link
-										to="/service-accounts/$name"
-										params={{ name: sa.metadata.name }}
-										className="text-foreground hover:underline"
-									>
-										{displayLabel(sa.metadata)}
-									</Link>
-									<StatusBadge enabled={sa.spec.enabled !== false} />
-								</DetailListRow>
-							))}
-						</ul>
-					)}
-				</DetailCard>
 
 				<DetailCard title="Keys" icon={KeyRound}>
 					{(keys.data?.items ?? []).length === 0 ? (
@@ -284,19 +245,19 @@ export function ProjectDetailView({ name }: { name: string }) {
 						empty="Nothing points at this project yet."
 					/>
 				</DetailCard>
+			</DetailWithRail>
 
-				{del.target && (
-					<DeleteConfirm
-						resourceName={del.target.name}
-						onConfirm={() => void del.confirm()}
-						onCancel={del.cancel}
-						isPending={del.isPending}
-						error={del.error}
-						blocking={del.blocking}
-						checking={del.checking}
-					/>
-				)}
-			</div>
+			{del.target && (
+				<DeleteConfirm
+					resourceName={del.target.name}
+					onConfirm={() => void del.confirm()}
+					onCancel={del.cancel}
+					isPending={del.isPending}
+					error={del.error}
+					blocking={del.blocking}
+					checking={del.checking}
+				/>
+			)}
 		</div>
 	);
 }
