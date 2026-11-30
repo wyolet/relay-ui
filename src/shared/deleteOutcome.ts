@@ -1,23 +1,7 @@
 import type { DetachedLinks } from "@/api/types/errors";
 
-const KIND_LABELS: Record<string, string> = {
-	account: "Accounts",
-	budget: "Budgets",
-	"host-key": "Credentials",
-	key: "API keys",
-	policy: "Policies",
-	"policy-binding": "Policy bindings",
-	pool: "Pools",
-	"rate-limit": "Rate limits",
-	"service-account": "Service accounts",
-};
-
-/** Plural heading for a blocker group's kind (an API singular). */
-export function blockerKindLabel(kind: string): string {
-	return KIND_LABELS[kind] ?? kind;
-}
-
-function joinList(parts: readonly string[]): string {
+/** "a, b and c". */
+export function joinList(parts: readonly string[]): string {
 	if (parts.length <= 1) return parts.join("");
 	return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 }

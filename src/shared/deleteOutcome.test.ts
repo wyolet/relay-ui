@@ -1,9 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-	blockerKindLabel,
-	deletedMessage,
-	detachedSummary,
-} from "@/shared/deleteOutcome";
+import { deletedMessage, detachedSummary } from "@/shared/deleteOutcome";
 
 describe("detachedSummary", () => {
 	test("is null when nothing was unlinked", () => {
@@ -14,9 +10,9 @@ describe("detachedSummary", () => {
 	});
 
 	test("names one policy", () => {
-		expect(
-			detachedSummary([{ field: "spec.budgets", policies: ["ci"] }]),
-		).toBe("Unlinked from policy ci.");
+		expect(detachedSummary([{ field: "spec.budgets", policies: ["ci"] }])).toBe(
+			"Unlinked from policy ci.",
+		);
 	});
 
 	test("dedupes names across fields and counts hidden ones", () => {
@@ -40,12 +36,5 @@ describe("deletedMessage", () => {
 
 	test("is the bare message on a plain delete", () => {
 		expect(deletedMessage("pool", "Main", [])).toBe('Pool "Main" deleted.');
-	});
-});
-
-describe("blockerKindLabel", () => {
-	test("maps known kinds and passes unknown ones through", () => {
-		expect(blockerKindLabel("host-key")).toBe("Credentials");
-		expect(blockerKindLabel("overlay")).toBe("overlay");
 	});
 });
