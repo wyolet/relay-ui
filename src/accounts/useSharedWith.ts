@@ -4,7 +4,6 @@ import {
 	type Account,
 	type AccountShareParty,
 	useAccountShares,
-	useDeleteAccount,
 } from "@/api/hooks/accounts";
 import { useScopeCaller } from "@/hooks/useScopeCaller";
 import { useConfirmedDelete } from "@/shared/useConfirmedDelete";
@@ -24,7 +23,7 @@ export function useSharedWith(account: Account) {
 		account.metadata.id ?? account.metadata.name,
 		canShare,
 	);
-	const del = useConfirmedDelete(useDeleteAccount(), {
+	const del = useConfirmedDelete("accounts", {
 		noun: "shared account",
 	});
 	const [sharing, setSharing] = useState(false);

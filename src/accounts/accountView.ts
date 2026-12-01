@@ -43,6 +43,15 @@ export function sharedByName(account: Account): string | undefined {
 	return party ? partyName(party) : "unknown";
 }
 
+/** How its holder has the account: "Shared by Alice", "Own account", else its kind. */
+export function heldAccountLine(account: Account): string {
+	const sharer = sharedByName(account);
+	if (sharer !== undefined) return `Shared by ${sharer}`;
+	if (account.spec.kind === "service" || account.spec.kind === "personal")
+		return "Own account";
+	return `${ACCOUNT_KIND_LABELS[account.spec.kind]} account`;
+}
+
 export const ACCOUNT_KINDS = [
 	"team",
 	"project",

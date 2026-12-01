@@ -2,7 +2,6 @@ import type { AccessTarget } from "@/access/accessTarget";
 import type { SavedAccess } from "@/access/useSetAccessWrites";
 import type {
 	AccessCase,
-	PolicyCurrent,
 	PseudoAccess,
 	PseudoAccessAnswer,
 } from "@/api/hooks/pseudoAccess";
@@ -28,16 +27,6 @@ export const ACCESS_POINTER_FIELDS: PointerFields<AccessRefusalField> = {
 	"/spec/access/poolIds": "poolIds",
 	"/spec/access": "access",
 };
-
-export const BINDING_OFF_LINE =
-	"Its binding is turned off, so this policy doesn't apply to it now.";
-
-/** Said beside the current policy line when the binding that holds the target is disabled. */
-export function bindingOffLine(
-	current: Pick<PolicyCurrent, "bindingEnabled"> | undefined,
-): string | undefined {
-	return current?.bindingEnabled === false ? BINDING_OFF_LINE : undefined;
-}
 
 export type AccessRefusal = Refusal<AccessRefusalField>;
 

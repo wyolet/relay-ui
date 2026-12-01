@@ -6,9 +6,9 @@ import {
 	emptyAccessProgress,
 	useAccessWrites,
 } from "@/agents/useAccessWrites";
+import { useSetAccountPolicy } from "@/api/hooks/accounts";
 import { useCreateKey } from "@/api/hooks/keys";
 import { useCreatePolicy } from "@/api/hooks/policies";
-import { useSetAccountPolicy } from "@/api/hooks/policyBindings";
 import { useCreateServiceAccount } from "@/api/hooks/serviceAccounts";
 import { useWriteRunner } from "@/hooks/useWriteRunner";
 import { expiryPatch } from "@/keys/useKeyForm";

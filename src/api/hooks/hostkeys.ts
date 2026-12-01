@@ -8,7 +8,6 @@ import {
 } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
 import { keepAcrossScopes, usableList } from "@/api/hooks/usableList";
-import type { DetachedLinks } from "@/api/types/errors";
 import type {
 	HostKey,
 	HostKeyCreate,
@@ -182,24 +181,6 @@ export function useUpdateHostKey() {
 	});
 }
 
-/** Resolves to the links the delete took from rows that stay (empty on 204). */
-export function useDeleteHostKey() {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: async (id: string): Promise<DetachedLinks[]> => {
-			const data = unwrap(
-				await apiClient.DELETE("/host-keys/by-id/{id}", {
-					params: { path: { id } },
-				}),
-			);
-			return data?.detached ?? [];
-		},
-		onSuccess: () => {
-			invalidateHostKeyDependents(queryClient);
-		},
-	});
-}
-
 export type DetectedAccount = components["schemas"]["detectedAccount"];
 
 /** Reads the key's provider org from one cheap host call; never moves the key. */
@@ -216,5 +197,20 @@ export function useDetectHostKeyAccount() {
 		onSuccess: () => {
 			void queryClient.invalidateQueries({ queryKey: ["accounts"] });
 		},
+	});
+}
+
+/** The rows pointing at a credential, each with whether a delete refuses for it. */
+export function hostKeyReferencesQueryOptions(id: string) {
+	return queryOptions({
+		queryKey: ["host-keys", "references", id] as const,
+		queryFn: async () =>
+			unwrap(
+				await apiClient.GET("/host-keys/by-id/{id}/references", {
+					params: { path: { id } },
+				}),
+			),
+		enabled: id.length > 0,
+		staleTime: 10_000,
 	});
 }

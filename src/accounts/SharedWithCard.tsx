@@ -32,7 +32,8 @@ export function SharedWithCard({ account }: { account: Account }) {
 
 	return (
 		<DetailCard
-			title={`Shared with · ${rows.length}`}
+			title="Shared with"
+			count={rows.length}
 			icon={Share2}
 			action={
 				<Button type="button" variant="outline" size="sm" onClick={openShare}>
@@ -81,16 +82,10 @@ export function SharedWithCard({ account }: { account: Account }) {
 
 			{sharing && <ShareAccountDialog account={account} onClose={closeShare} />}
 
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					description="The receiver loses this account's keys, and pools that draw on the shared account lose it."
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-				/>
-			)}
+			<DeleteConfirm
+				del={del}
+				description="The receiver loses this account's keys, and pools that draw on the shared account lose it."
+			/>
 		</DetailCard>
 	);
 }

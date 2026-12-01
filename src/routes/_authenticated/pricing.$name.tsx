@@ -1,11 +1,9 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ChevronLeft } from "lucide-react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { hostsListQueryOptions } from "@/api/hooks/hosts";
 import { modelsListQueryOptions } from "@/api/hooks/models";
 import {
 	pricingDetailQueryOptions,
-	useDeletePricing,
 	usePricing,
 	useUpdatePricing,
 } from "@/api/hooks/pricings";
@@ -35,7 +33,7 @@ function PricingDetailInner() {
 	const { name } = Route.useParams();
 	const navigate = useNavigate({ from: "/pricing/$name" });
 	const { data: pricing } = usePricing(name);
-	const del = useConfirmedDelete(useDeletePricing(), {
+	const del = useConfirmedDelete("pricings", {
 		noun: "pricing",
 		onDeleted: () => void navigate({ to: "/pricing" }),
 	});
@@ -56,14 +54,7 @@ function PricingDetailInner() {
 	}
 
 	return (
-		<div className="flex flex-col gap-4">
-			<Link
-				to="/pricing"
-				className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-			>
-				<ChevronLeft className="w-3.5 h-3.5" />
-				Pricing
-			</Link>
+		<div>
 			<PricingDetailView
 				pricing={pricing}
 				onDelete={() =>
@@ -77,15 +68,7 @@ function PricingDetailInner() {
 				deleting={del.isPending}
 				toggling={updatePricing.isPending}
 			/>
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

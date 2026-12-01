@@ -6,6 +6,11 @@ import {
 	type PoolLink,
 } from "@/access/accessPlan";
 import type { AccessTarget } from "@/access/accessTarget";
+import type { OwnPolicyCase } from "@/account-policy/ownPolicy";
+import {
+	type OwnPolicyProgress,
+	useOwnPolicyWrites,
+} from "@/account-policy/useOwnPolicyWrites";
 import {
 	type AccessProgress,
 	emptyAccessProgress,
@@ -15,11 +20,6 @@ import { useWriteRunner } from "@/hooks/useWriteRunner";
 import { accessRowLabels } from "@/lib/agentLabel";
 import { required } from "@/lib/required";
 import { serviceAccountScopeOwner } from "@/lib/serviceAccountScope";
-import type { OwnPolicyCase } from "@/policy-bindings/ownPolicy";
-import {
-	type OwnPolicyProgress,
-	useOwnPolicyWrites,
-} from "@/policy-bindings/useOwnPolicyWrites";
 
 export interface AccessSettings {
 	target: AccessTarget;

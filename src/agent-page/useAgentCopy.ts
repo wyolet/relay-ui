@@ -1,4 +1,5 @@
 import { type QueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { ownAccount } from "@/account-policy/accountLookup";
 import { type AgentCopyValues, agentCopyValues } from "@/agent-page/agentCopy";
 import {
 	agentAccounts,
@@ -15,7 +16,6 @@ import {
 } from "@/api/hooks/accounts";
 import { hostsListQueryOptions } from "@/api/hooks/hosts";
 import { policiesListQueryOptions } from "@/api/hooks/policies";
-import { policyBindingsAllQueryOptions } from "@/api/hooks/policyBindings";
 import { poolListQuery, poolListQueryOptions } from "@/api/hooks/pools";
 import { serviceAccountDetailQueryOptions } from "@/api/hooks/serviceAccounts";
 import { pseudoKind } from "@/api/runtimeConfig";
@@ -24,7 +24,6 @@ import { pickedScope, scopeUsableBy } from "@/lib/ownerPick";
 import type { PersonalAccountEffective } from "@/lib/personalAccount";
 import { required } from "@/lib/required";
 import { serviceAccountScope } from "@/lib/serviceAccountScope";
-import { ownAccount } from "@/policy-bindings/accountLookup";
 
 const providerAccountsQuery = accountListQuery({ kind: ["provider"] });
 
@@ -68,7 +67,6 @@ export async function loadAgentCopy(
 	const { usableBy } = copyOwner(sa, who);
 	await Promise.all([
 		queryClient.ensureQueryData(accountListQueryOptions),
-		queryClient.ensureQueryData(policyBindingsAllQueryOptions),
 		queryClient.ensureQueryData(policiesListQueryOptions),
 		queryClient.ensureQueryData(poolListQueryOptions),
 		queryClient.ensureQueryData(hostsListQueryOptions),
@@ -83,7 +81,6 @@ export function useAgentCopy(from: string): AgentCopyValues {
 	const { userId, personalAccountEffective } = useAuth();
 	const { data: sa } = useSuspenseQuery(serviceAccountDetailQueryOptions(from));
 	const { data: accounts } = useSuspenseQuery(accountListQueryOptions);
-	const { data: bindings } = useSuspenseQuery(policyBindingsAllQueryOptions);
 	const { data: policies } = useSuspenseQuery(policiesListQueryOptions);
 	const { data: pools } = useSuspenseQuery(poolListQueryOptions);
 	const { data: hosts } = useSuspenseQuery(hostsListQueryOptions);
@@ -112,7 +109,6 @@ export function useAgentCopy(from: string): AgentCopyValues {
 			kind: "serviceaccount",
 			id: sa.metadata.id ?? "",
 		}),
-		bindings: bindings.items ?? [],
 		policies: policies.items ?? [],
 		pools: pools.items ?? [],
 		offeredAccountIds: offered.map((a) => a.id),

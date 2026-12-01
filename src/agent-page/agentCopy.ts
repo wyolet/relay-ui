@@ -3,11 +3,9 @@ import type { AddAgentValues } from "@/agents/useAddAgentForm";
 import type { Account } from "@/api/hooks/accounts";
 import type { Pool } from "@/api/hooks/pools";
 import type { Policy } from "@/api/types/policy";
-import type { PolicyBinding } from "@/api/types/policyBinding";
 import type { ServiceAccount } from "@/api/types/serviceAccount";
 import { AGENT_ID_LABEL } from "@/lib/agentLabel";
 import { displayLabel } from "@/lib/displayLabel";
-import { accountBinding } from "@/policy-bindings/accountLookup";
 
 export type AgentCopyValues = Pick<
 	AddAgentValues,
@@ -29,7 +27,6 @@ export interface AgentCopySource {
 	owner: AgentOwnerPick;
 	/** The service account's own account. */
 	account: Account | undefined;
-	bindings: readonly PolicyBinding[];
 	policies: readonly Policy[];
 	pools: readonly Pool[];
 	/** The account ids the Add agent form offers the copy's owner. */
@@ -41,7 +38,7 @@ export interface AgentCopySource {
 /**
  * The Add agent form's start for a new agent set up like `serviceAccount`: a
  * policy made for it is read back into accounts, keyless-host pools and
- * models; any other bound policy is reused as is.
+ * models; any other policy it names is reused as is.
  */
 export function agentCopyValues(source: AgentCopySource): AgentCopyValues {
 	const { serviceAccount: sa } = source;
@@ -55,16 +52,11 @@ export function agentCopyValues(source: AgentCopySource): AgentCopyValues {
 		models: [],
 		policyId: "",
 	};
-	const accountId = source.account?.metadata.id;
-	const binding = accountId
-		? accountBinding(source.bindings, accountId)
-		: undefined;
-	if (!binding) return base;
-	const policy = source.policies.find(
-		(p) => p.metadata.id === binding.spec.policyId,
-	);
+	const policyId = source.account?.spec.policyId;
+	if (!policyId) return base;
+	const policy = source.policies.find((p) => p.metadata.id === policyId);
 	if (!policy || policy.metadata.labels?.[AGENT_ID_LABEL] !== sa.metadata.id) {
-		return { ...base, access: "policy", policyId: binding.spec.policyId };
+		return { ...base, access: "policy", policyId };
 	}
 	const poolIds = policy.spec.poolIds ?? [];
 	const pooled = poolIds.flatMap(

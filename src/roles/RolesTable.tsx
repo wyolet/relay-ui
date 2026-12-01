@@ -4,18 +4,14 @@ import {
 	FEATURE_CUSTOM_ROLES,
 	useHasLicenseFeature,
 } from "@/api/hooks/license";
-import {
-	type RolesListParams,
-	useDeleteRole,
-	useRolesList,
-} from "@/api/hooks/roles";
+import { type RolesListParams, useRolesList } from "@/api/hooks/roles";
 import { FilterBar } from "@/filters/FilterBar";
 import { toolbarMainActionClassName } from "@/filters/ToolbarActions";
 import { activeFilterCount } from "@/filters/toQueryParams";
 import type { FilterDef, FilterState } from "@/filters/types";
 import { displayLabel, hasDisplayName } from "@/lib/displayLabel";
 import { CustomRolesNotice } from "@/roles/CustomRolesNotice";
-import { ruleSummary } from "@/roles/RuleChips";
+import { RuleSummary } from "@/roles/RuleChips";
 import { isBuiltinRole } from "@/roles/vocabulary";
 import { Chip } from "@/shared/Chip";
 import { DeleteConfirm } from "@/shared/DeleteConfirm";
@@ -66,7 +62,9 @@ export function RolesTable() {
 	const { search, isStale } = useDeferredSearch(live);
 	const { data } = useRolesList(toRolesParams(search));
 	const canAuthor = useHasLicenseFeature(FEATURE_CUSTOM_ROLES);
-	const del = useConfirmedDelete(useDeleteRole(), { noun: "role" });
+	const del = useConfirmedDelete("roles", {
+		noun: "role",
+	});
 
 	const items = data.items ?? [];
 	const filtered = activeFilterCount(ROLE_FILTERS, { ...search }) > 0;
@@ -154,7 +152,7 @@ export function RolesTable() {
 												)}
 											</td>
 											<td className="px-3 py-2 text-xs text-muted-foreground">
-												{ruleSummary(role.spec.rules)}
+												<RuleSummary rules={role.spec.rules} />
 											</td>
 											<td className="px-3 py-2 text-right">
 												{builtin ? null : (
@@ -191,15 +189,7 @@ export function RolesTable() {
 					</div>
 				)}
 			</StaleContent>
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

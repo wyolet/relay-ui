@@ -1,10 +1,6 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Plus, Users } from "lucide-react";
-import {
-	type TeamsListParams,
-	useDeleteTeam,
-	useTeamsList,
-} from "@/api/hooks/teams";
+import { type TeamsListParams, useTeamsList } from "@/api/hooks/teams";
 import { buttonVariants } from "@/components/ui/button";
 import { FilterBar } from "@/filters/FilterBar";
 import { toolbarMainActionClassName } from "@/filters/ToolbarActions";
@@ -60,7 +56,9 @@ export function TeamsTable() {
 	const live = useSearch({ from: "/_authenticated/teams/" });
 	const { search, isStale } = useDeferredSearch(live);
 	const { data } = useTeamsList(toTeamsParams(search));
-	const del = useConfirmedDelete(useDeleteTeam(), { noun: "team" });
+	const del = useConfirmedDelete("teams", {
+		noun: "team",
+	});
 	const { setEnabled } = useToggleTeamEnabled();
 
 	const items = data.items ?? [];
@@ -197,15 +195,7 @@ export function TeamsTable() {
 					</div>
 				)}
 			</StaleContent>
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

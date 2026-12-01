@@ -5,7 +5,6 @@ import {
 	useSuspenseQuery,
 } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
-import type { DetachedLinks } from "@/api/types/errors";
 import type { Host, HostListResponse, HostUpdate } from "@/api/types/host";
 import type { components } from "@/api/types.gen";
 import { unwrap } from "@/api/unwrap";
@@ -111,24 +110,6 @@ export function useUpdateHost() {
 	});
 }
 
-/** Resolves to the links the delete took from rows that stay (empty on 204). */
-export function useDeleteHost() {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: async (id: string): Promise<DetachedLinks[]> => {
-			const data = unwrap(
-				await apiClient.DELETE("/hosts/by-id/{id}", {
-					params: { path: { id } },
-				}),
-			);
-			return data?.detached ?? [];
-		},
-		onSuccess: () => {
-			invalidateHostDependents(queryClient);
-		},
-	});
-}
-
 export type HostPolicies = components["schemas"]["hostPoliciesOutBody"];
 
 /** The host's tier presets: policies it owns, ready to bind to an account. */
@@ -148,4 +129,19 @@ export function hostPoliciesQueryOptions(ref: string) {
 
 export function useHostPolicies(ref: string) {
 	return useSuspenseQuery(hostPoliciesQueryOptions(ref));
+}
+
+/** The rows pointing at a host, each with whether a delete refuses for it. */
+export function hostReferencesQueryOptions(id: string) {
+	return queryOptions({
+		queryKey: ["hosts", "references", id] as const,
+		queryFn: async () =>
+			unwrap(
+				await apiClient.GET("/hosts/by-id/{id}/references", {
+					params: { path: { id } },
+				}),
+			),
+		enabled: id.length > 0,
+		staleTime: 10_000,
+	});
 }

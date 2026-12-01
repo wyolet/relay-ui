@@ -6,7 +6,6 @@ import {
 	useSuspenseQuery,
 } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
-import type { DetachedLinks } from "@/api/types/errors";
 import type { RoleBinding, RoleBindingList } from "@/api/types/roleBinding";
 import type { operations } from "@/api/types.gen";
 import { unwrap } from "@/api/unwrap";
@@ -99,24 +98,6 @@ export function useUpdateRoleBinding() {
 				}),
 			);
 			return data;
-		},
-		onSuccess: () => {
-			void queryClient.invalidateQueries({ queryKey: ["role-bindings"] });
-		},
-	});
-}
-
-/** Resolves to the links the delete took from rows that stay (empty on 204). */
-export function useDeleteRoleBinding() {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: async (id: string): Promise<DetachedLinks[]> => {
-			const data = unwrap(
-				await apiClient.DELETE("/role-bindings/by-id/{id}", {
-					params: { path: { id } },
-				}),
-			);
-			return data?.detached ?? [];
 		},
 		onSuccess: () => {
 			void queryClient.invalidateQueries({ queryKey: ["role-bindings"] });

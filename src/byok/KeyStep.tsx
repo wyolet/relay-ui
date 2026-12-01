@@ -116,11 +116,11 @@ export function KeyStep({ byok }: { byok: ByokForm }) {
 							<Input
 								type="text"
 								className="w-full max-w-md"
-								value={values.accountName}
+								value={byok.accountName}
 								onChange={(e) =>
 									form.setFieldValue("accountName", e.currentTarget.value)
 								}
-								placeholder={byok.accountNamePlaceholder}
+								placeholder={byok.accountNameDefault}
 								aria-label="Account name"
 								aria-invalid={errors.accountName ? true : undefined}
 								aria-describedby={
@@ -176,16 +176,16 @@ export function KeyStep({ byok }: { byok: ByokForm }) {
 				<FormSection
 					icon={Tag}
 					title="Key name"
-					description="How the key reads in lists. Leave it empty to name it after the provider."
+					description="How the key reads in lists, named after the provider until you change it."
 				>
 					<Input
 						type="text"
 						className="w-full max-w-md"
-						value={values.keyName}
+						value={byok.keyName}
 						onChange={(e) =>
 							form.setFieldValue("keyName", e.currentTarget.value)
 						}
-						placeholder={byok.keyNamePlaceholder}
+						placeholder={byok.keyNameDefault}
 						aria-label="Key name"
 						aria-invalid={errors.keyName ? true : undefined}
 						aria-describedby={errors.keyName ? keyNameErrorId : undefined}

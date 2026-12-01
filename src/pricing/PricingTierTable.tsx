@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { MatrixHost } from "@/lib/pricingMatrix";
 import type { TierRow, TierTab } from "@/lib/priceCatalog";
+import type { MatrixHost } from "@/lib/pricingMatrix";
 import { RateValue } from "@/pricing/MeterGrid";
 import { AddPriceLink } from "@/pricing/ModelPrice";
 import { MatrixHostLogo } from "@/pricing/PricingHostGrid";

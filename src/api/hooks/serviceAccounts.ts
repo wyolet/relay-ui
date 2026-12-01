@@ -106,6 +106,14 @@ export function useServiceAccountsInProject(projectId: string) {
 	});
 }
 
+/** The service accounts a team or project owns directly, server-filtered. Non-suspending. */
+export function useServiceAccountsOwnedBy(ownerId: string) {
+	return useQuery({
+		...serviceAccountsListQuery({ owner_id: [ownerId] }),
+		enabled: ownerId.length > 0,
+	});
+}
+
 export function useServiceAccount(ref: string) {
 	return useSuspenseQuery(serviceAccountDetailQueryOptions(ref));
 }

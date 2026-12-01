@@ -7,14 +7,8 @@ import {
 } from "@/accounts/accountView";
 import { useAccountEffectiveLimits } from "@/accounts/useEffectiveLimits";
 import { useHolderResolver } from "@/accounts/useHolderResolver";
-import {
-	accountDetailQueryOptions,
-	useAccount,
-	useDeleteAccount,
-} from "@/api/hooks/accounts";
+import { accountDetailQueryOptions, useAccount } from "@/api/hooks/accounts";
 import { useHosts } from "@/api/hooks/hosts";
-import { policiesListQueryOptions } from "@/api/hooks/policies";
-import { usePolicyBindings } from "@/api/hooks/policyBindings";
 import { displayLabel } from "@/lib/displayLabel";
 import { useConfirmedDelete } from "@/shared/useConfirmedDelete";
 
@@ -27,11 +21,9 @@ export function useAccountDetail({
 }) {
 	const { data: account } = useAccount(name);
 	const { data: hostsData } = useHosts();
-	const { data: bindingsData } = usePolicyBindings();
-	const { data: policiesData } = useQuery(policiesListQueryOptions);
 	const limits = useAccountEffectiveLimits(name, account.spec.kind);
 	const toHolder = useHolderResolver();
-	const del = useConfirmedDelete(useDeleteAccount(), {
+	const del = useConfirmedDelete("accounts", {
 		noun: "account",
 		onDeleted,
 	});
@@ -40,14 +32,6 @@ export function useAccountDetail({
 	const accountId = metadata.id ?? "";
 	const hostId = spec.hostId ?? "";
 	const host = (hostsData.items ?? []).find((h) => h.metadata.id === hostId);
-	const binding = (bindingsData?.items ?? []).find((b) =>
-		(b.spec.accountIds ?? []).includes(accountId),
-	);
-	const policy = binding
-		? (policiesData?.items ?? []).find(
-				(p) => p.metadata.id === binding.spec.policyId,
-			)
-		: undefined;
 	const owner = metadata.owner;
 	const sourceId = spec.sourceAccountId ?? "";
 	// The receiver may not see the real account; then the source shows unlinked.
@@ -73,15 +57,7 @@ export function useAccountDetail({
 			owner?.kind === "user" && owner.id
 				? toHolder({ kind: "user", id: owner.id })
 				: undefined,
-		binding: binding && {
-			name: binding.metadata.name,
-			label: displayLabel(binding.metadata),
-			enabled: binding.spec.enabled ?? true,
-			policy: policy && {
-				name: policy.metadata.name,
-				label: displayLabel(policy.metadata),
-			},
-		},
+		ownerIsOrganization: owner === undefined || owner.kind === "organization",
 		limits,
 		sharedBy: sharedByName(account),
 		source: sourceAccount && {

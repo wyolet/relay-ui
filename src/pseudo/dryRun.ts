@@ -46,7 +46,6 @@ const ROW_KIND_LABELS: Record<string, string> = {
 	share: "Share",
 	pool: "Pool",
 	policy: "Policy",
-	"policy-binding": "Policy binding",
 	key: "Key",
 	"host-key": "Host key",
 	budget: "Budget",

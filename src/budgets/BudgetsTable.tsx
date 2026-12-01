@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { Plus, Wallet } from "lucide-react";
-import { useDeleteBudget } from "@/api/hooks/budgets";
 import { BUDGET_MIN_W, BudgetColumns, BudgetRow } from "@/budgets/BudgetRow";
 import { useBudgetRows } from "@/budgets/useBudgetRows";
 import { FilterBar } from "@/filters/FilterBar";
@@ -25,7 +24,9 @@ const BUDGET_FILTERS = [
 
 export function BudgetsTable() {
 	const { rows, total, q, setQ, owner } = useBudgetRows();
-	const del = useConfirmedDelete(useDeleteBudget(), { noun: "budget" });
+	const del = useConfirmedDelete("budgets", {
+		noun: "budget",
+	});
 
 	return (
 		<div>
@@ -76,15 +77,7 @@ export function BudgetsTable() {
 				</LineTable>
 			)}
 
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

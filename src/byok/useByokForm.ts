@@ -40,9 +40,9 @@ export interface ByokValues extends OwnerPick {
 	hostId: string;
 	secret: string;
 	accountId: string;
-	/** "" names the account and the key after the provider. */
-	accountName: string;
-	keyName: string;
+	/** Undefined until typed: the account and the key are named after the provider. */
+	accountName?: string;
+	keyName?: string;
 	tierPolicyId: string;
 	receiverKeys: string[];
 }
@@ -89,8 +89,12 @@ const schema = z
 		projectId: z.string(),
 		keyless: z.boolean(),
 		secret: z.string(),
-		accountName: z.string().trim().max(120, "The account name is too long."),
-		keyName: z.string().trim().max(120, "The key name is too long."),
+		accountName: z
+			.string()
+			.trim()
+			.max(120, "The account name is too long.")
+			.optional(),
+		keyName: z.string().trim().max(120, "The key name is too long.").optional(),
 	})
 	.superRefine((v, ctx) => {
 		if (!v.keyless && !v.secret.trim()) {
@@ -166,8 +170,6 @@ export function useByokForm() {
 		...initialOwnerPick(current, isAdmin),
 		secret: "",
 		accountId: NEW_ACCOUNT,
-		accountName: "",
-		keyName: "",
 		tierPolicyId: "",
 		receiverKeys: [],
 	}));
@@ -214,9 +216,11 @@ export function useByokForm() {
 		receivers.filter((r) => v.receiverKeys.includes(receiverKey(r)));
 
 	const hostLabel = host?.label ?? "Provider";
+	const accountNameDefault = `${hostLabel} account`;
+	const keyNameDefault = `${hostLabel} key`;
 	const accountNameOf = (v: ByokValues) =>
-		v.accountName.trim() || `${hostLabel} account`;
-	const keyNameOf = (v: ByokValues) => v.keyName.trim() || `${hostLabel} key`;
+		v.accountName?.trim() || accountNameDefault;
+	const keyNameOf = (v: ByokValues) => v.keyName?.trim() || keyNameDefault;
 	const planned = byokWrites({
 		hostLabel,
 		accountId: account?.id ?? NEW_ACCOUNT,
@@ -386,8 +390,10 @@ export function useByokForm() {
 				: "Update account",
 		receivers,
 		toggleReceiver,
-		accountNamePlaceholder: `${hostLabel} account`,
-		keyNamePlaceholder: `${hostLabel} key`,
+		accountName: values.accountName ?? accountNameDefault,
+		accountNameDefault,
+		keyName: values.keyName ?? keyNameDefault,
+		keyNameDefault,
 		oneRequest,
 		planned,
 		previewRows: pseudo.previewRows,

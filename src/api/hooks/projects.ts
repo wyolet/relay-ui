@@ -6,7 +6,7 @@ import {
 	useSuspenseQuery,
 } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
-import type { DetachedLinks } from "@/api/types/errors";
+import { myContextsQueryOptions } from "@/api/hooks/contexts";
 import type { Project, ProjectList } from "@/api/types/project";
 import type { operations } from "@/api/types.gen";
 import { unwrap } from "@/api/unwrap";
@@ -70,7 +70,7 @@ export function projectReferencesQueryOptions(id: string) {
 	});
 }
 
-/** A project owns service accounts, and their keys hang off those; it also has an account. */
+/** A project owns service accounts, and their keys hang off those; it also has an account and a place in the workspace switcher. */
 function invalidateProjectDependents(
 	queryClient: ReturnType<typeof useQueryClient>,
 ): void {
@@ -79,6 +79,7 @@ function invalidateProjectDependents(
 		["service-accounts"],
 		["keys"],
 		["accounts"],
+		myContextsQueryOptions.queryKey,
 	]) {
 		void queryClient.invalidateQueries({ queryKey: key });
 	}
@@ -139,24 +140,6 @@ export function useUpdateProject() {
 				}),
 			);
 			return data;
-		},
-		onSuccess: () => {
-			invalidateProjectDependents(queryClient);
-		},
-	});
-}
-
-/** Resolves to the links the delete took from rows that stay (empty on 204). */
-export function useDeleteProject() {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: async (id: string): Promise<DetachedLinks[]> => {
-			const data = unwrap(
-				await apiClient.DELETE("/projects/by-id/{id}", {
-					params: { path: { id } },
-				}),
-			);
-			return data?.detached ?? [];
 		},
 		onSuccess: () => {
 			invalidateProjectDependents(queryClient);

@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	canDeleteAccount,
 	canSetPayloadLogging,
+	heldAccountLine,
 	parseAccountKind,
 	providersFirst,
 	resolveHolder,
@@ -136,5 +137,27 @@ describe("canSetPayloadLogging", () => {
 			},
 		};
 		expect(canSetPayloadLogging(personal, caller)).toBe(false);
+	});
+});
+
+describe("heldAccountLine", () => {
+	test("names who shared a shared account", () => {
+		const shared: Account = {
+			metadata: { name: "openai-shared" },
+			spec: {
+				kind: "provider",
+				sourceAccountId: "a1",
+				sharedBy: { kind: "team", id: "t1", name: "platform" },
+			},
+		};
+		expect(heldAccountLine(shared)).toBe("Shared by platform");
+	});
+	test("reads a holder's own account as theirs, else by kind", () => {
+		expect(
+			heldAccountLine({ metadata: { name: "sa" }, spec: { kind: "service" } }),
+		).toBe("Own account");
+		expect(
+			heldAccountLine({ metadata: { name: "m" }, spec: { kind: "member" } }),
+		).toBe("Member account");
 	});
 });

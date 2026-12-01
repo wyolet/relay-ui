@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Plus, ShieldCheck } from "lucide-react";
 import { useState } from "react";
-import { useDeletePolicy, usePolicies } from "@/api/hooks/policies";
+import { usePolicies } from "@/api/hooks/policies";
 import { useAttachableRateLimits } from "@/api/hooks/ratelimits";
 import type { RateLimit } from "@/api/types/ratelimit";
 import { buttonVariants } from "@/components/ui/button";
@@ -34,7 +34,9 @@ export function PoliciesTable() {
 	const { data: policiesData } = usePolicies();
 	const rateLimits = useAttachableRateLimits();
 	const appliesToCounts = usePolicyAppliesToCounts();
-	const del = useConfirmedDelete(useDeletePolicy(), { noun: "policy" });
+	const del = useConfirmedDelete("policies", {
+		noun: "policy",
+	});
 	const [q, setQ] = useState("");
 	const owner = useOwnerFilter(policiesData.items ?? []);
 	const origin = useOriginFilter();
@@ -125,15 +127,7 @@ export function PoliciesTable() {
 					))}
 				</LineTable>
 			)}
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

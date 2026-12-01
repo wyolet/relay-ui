@@ -1,5 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ChevronLeft } from "lucide-react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { z } from "zod";
 import { bindingsListQueryOptions } from "@/api/hooks/bindings";
@@ -12,7 +11,6 @@ import { policiesListQueryOptions } from "@/api/hooks/policies";
 import {
 	providerDetailQueryOptions,
 	providersListQueryOptions,
-	useDeleteProvider,
 	useProvider,
 	useUpdateProvider,
 } from "@/api/hooks/providers";
@@ -29,7 +27,10 @@ import { toast } from "@/shared/Toast";
 import { useConfirmedDelete } from "@/shared/useConfirmedDelete";
 
 const searchSchema = z.object({
-	tab: z.enum(["overview", "models", "hosts"]).optional().default("overview"),
+	tab: z
+		.enum(["overview", "models", "hosts"])
+		.catch("overview")
+		.default("overview"),
 });
 
 export const Route = createFileRoute("/_authenticated/providers/$name")({
@@ -59,7 +60,7 @@ function ProviderDetailInner() {
 	const { data: provider } = useProvider(name);
 	const updateProvider = useUpdateProvider();
 	const toastSaveError = useSaveErrorToast();
-	const del = useConfirmedDelete(useDeleteProvider(), {
+	const del = useConfirmedDelete("providers", {
 		noun: "provider",
 		onDeleted: () => void navigate({ to: "/models" }),
 	});
@@ -81,14 +82,7 @@ function ProviderDetailInner() {
 	}
 
 	return (
-		<div className="flex flex-col gap-4">
-			<Link
-				to="/models"
-				className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-			>
-				<ChevronLeft className="w-3.5 h-3.5" />
-				Models
-			</Link>
+		<div>
 			<ProviderDetailView
 				provider={provider}
 				tab={tab}
@@ -106,15 +100,7 @@ function ProviderDetailInner() {
 				}
 				deleting={del.isPending}
 			/>
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

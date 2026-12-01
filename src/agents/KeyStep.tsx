@@ -18,14 +18,14 @@ export function KeyStep({ agent }: { agent: AddAgentForm }) {
 			<FormSection
 				icon={Tag}
 				title="Key name"
-				description="The agent's first key. Leave it empty to name the key after the agent."
+				description="The agent's first key, named after the agent until you change it."
 			>
 				<Input
 					type="text"
 					className="w-full max-w-md"
-					value={values.keyName}
+					value={agent.keyName}
 					onChange={(e) => setKeyAnswers({ keyName: e.currentTarget.value })}
-					placeholder={agent.keyNamePlaceholder}
+					placeholder={agent.keyNameDefault}
 					aria-label="Key name"
 					aria-invalid={errors.keyName ? true : undefined}
 					aria-describedby={errors.keyName ? keyNameErrorId : undefined}

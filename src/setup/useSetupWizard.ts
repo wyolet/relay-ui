@@ -3,22 +3,21 @@ import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PROVIDER_KIND } from "@/accounts/accountView";
 import { useAuth } from "@/api/auth";
-import { accountListQuery, useCreateAccount } from "@/api/hooks/accounts";
+import {
+	accountListQuery,
+	useCreateAccount,
+	useSetAccountPolicy,
+} from "@/api/hooks/accounts";
 import { useCatalogGraph } from "@/api/hooks/catalog";
 import { useCreateHostKey } from "@/api/hooks/hostkeys";
 import { useHosts, useUpdateHost } from "@/api/hooks/hosts";
 import { useCreateKey } from "@/api/hooks/keys";
 import { useCreatePolicy, useUpdatePolicy } from "@/api/hooks/policies";
-import {
-	policyBindingsListQuery,
-	useCreatePolicyBinding,
-} from "@/api/hooks/policyBindings";
 import { useCreatePool } from "@/api/hooks/pools";
 import { useCreateRateLimit } from "@/api/hooks/ratelimits";
 import { ApiError } from "@/api/types/errors";
 import type { Host } from "@/api/types/host";
 import type { Policy, PolicySpec } from "@/api/types/policy";
-import { displayLabel } from "@/lib/displayLabel";
 import { slugWithSuffix } from "@/lib/slug";
 import {
 	type EasyRateLimit,
@@ -165,7 +164,7 @@ export function useSetupWizard() {
 	const updateHost = useUpdateHost();
 	const createPolicy = useCreatePolicy();
 	const updatePolicy = useUpdatePolicy();
-	const createBinding = useCreatePolicyBinding();
+	const setAccountPolicy = useSetAccountPolicy();
 	const createPool = useCreatePool();
 	const createRateLimit = useCreateRateLimit();
 	const createKey = useCreateKey();
@@ -210,28 +209,24 @@ export function useSetupWizard() {
 
 	/**
 	 * The caller's personal account, the lane their first key defaults to.
-	 * Checked before anything is created: an account takes one binding, so an
-	 * already-bound one stops the wizard with the binding to edit instead.
+	 * Checked before anything is created: an account names one policy, so one
+	 * that has a policy stops the wizard with that policy to edit instead.
 	 */
 	async function personalAccountToBind(): Promise<string> {
 		if (!userId) throw new Error("Sign in again to finish setup.");
 		const accounts = await queryClient.fetchQuery(
 			accountListQuery({ kind: ["personal"], holder_id: [userId] }),
 		);
-		const accountId = personalAccountOf(accounts.items ?? [], userId)?.metadata
-			.id;
+		const personal = personalAccountOf(accounts.items ?? [], userId);
+		const accountId = personal?.metadata.id;
 		if (!accountId) {
 			throw new Error(
 				"Relay hasn't created your personal account yet. Try again in a moment.",
 			);
 		}
-		const bindings = await queryClient.fetchQuery(
-			policyBindingsListQuery({ account_id: [accountId] }),
-		);
-		const held = bindings.items?.[0];
-		if (held) {
+		if (personal?.spec.policyId) {
 			throw new Error(
-				`Your personal account is already bound by "${displayLabel(held.metadata)}", and an account takes one binding. Add the pool or rate limit to that binding's policy instead.`,
+				"Your personal account already has a policy, and an account names one. Add the pool or rate limit to that policy instead.",
 			);
 		}
 		return accountId;
@@ -259,18 +254,9 @@ export function useSetupWizard() {
 			metadata: { name: slugWithSuffix(label), displayName: label },
 			spec: { enabled: true, ...patch },
 		});
-		// Owned like its policy: a system policy takes a system binding, a
-		// caller-owned one the caller's own binding.
-		await createBinding.mutateAsync({
-			metadata: {
-				name: slugWithSuffix(label),
-				displayName: label,
-				owner: created.metadata.owner,
-			},
-			spec: {
-				policyId: created.metadata.id ?? "",
-				accountIds: [bindAccountId],
-			},
+		await setAccountPolicy.mutateAsync({
+			accountRef: bindAccountId,
+			policyId: created.metadata.id ?? "",
 		});
 		setPolicy(created);
 	}

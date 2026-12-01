@@ -82,9 +82,6 @@ function pseudoAnswer(body: PseudoBody, answerPatch: object, warnings: object[])
 	return {
 		created: [
 			...(spec.accountId ? [] : [{ kind: "account", ...account }]),
-			...(spec.tierPolicyId
-				? [{ kind: "policy-binding", id: "pb-1", name: `${spec.tierPolicyId}-binding` }]
-				: []),
 			...(hostKey ? [{ kind: "host-key", ...hostKey }] : []),
 			...shares.map((s) => ({ kind: "account", id: s.id, name: s.name })),
 		],
@@ -357,11 +354,10 @@ test.describe("Bring your own key in one request", () => {
 		const planned = page.getByRole("list", { name: "What Store key makes" });
 		await expect(planned.getByRole("listitem")).toHaveText([
 			/^Account\s*anthropic-account/,
-			/^Policy binding\s*tier-2-binding/,
 			/^Host key\s*anthropic-key/,
 		]);
 		await page.getByRole("button", { name: /Billing/ }).click();
-		await expect(planned.getByRole("listitem")).toHaveCount(4);
+		await expect(planned.getByRole("listitem")).toHaveCount(3);
 		await page.getByRole("button", { name: "Store key" }).click();
 
 		await expect(page.getByText("Key stored")).toBeVisible();
@@ -473,7 +469,7 @@ test.describe("Bring your own key in one request", () => {
 		const sent = await mockByokApi(page, {
 			oneRequest: true,
 			dryRunWarnings: [
-				{ code: "tier_serves_nothing", kind: "policy-binding", message: warning, pointer: "/spec/tierPolicyId" },
+				{ code: "tier_serves_nothing", kind: "account", message: warning, pointer: "/spec/tierPolicyId" },
 			],
 		});
 		await toSharing(page, () => pickTier(page, "anthropic-tier-2"));
@@ -583,7 +579,7 @@ test.describe("Bring your own key in one request", () => {
 				issues: [
 					{
 						code: "tier_serves_nothing",
-						kind: "policy-binding",
+						kind: "account",
 						message: "The tier allows no model.",
 						pointer: "/spec/tierPolicyId",
 					},

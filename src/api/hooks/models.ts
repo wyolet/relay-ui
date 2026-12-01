@@ -6,7 +6,6 @@ import {
 } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
 import { restoreCaches, swapIntoCaches } from "@/api/optimistic";
-import type { DetachedLinks } from "@/api/types/errors";
 import type { Model, ModelListResponse } from "@/api/types/model";
 import type { components } from "@/api/types.gen";
 import { unwrap } from "@/api/unwrap";
@@ -155,20 +154,17 @@ export function useSetModelEnabled() {
 	});
 }
 
-/** Resolves to the links the delete took from rows that stay (empty on 204). */
-export function useDeleteModel() {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: async (id: string): Promise<DetachedLinks[]> => {
-			const data = unwrap(
-				await apiClient.DELETE("/models/by-id/{id}", {
+/** The rows pointing at a model, each with whether a delete refuses for it. */
+export function modelReferencesQueryOptions(id: string) {
+	return queryOptions({
+		queryKey: ["models", "references", id] as const,
+		queryFn: async () =>
+			unwrap(
+				await apiClient.GET("/models/by-id/{id}/references", {
 					params: { path: { id } },
 				}),
-			);
-			return data?.detached ?? [];
-		},
-		onSuccess: () => {
-			invalidateModelDependents(queryClient);
-		},
+			),
+		enabled: id.length > 0,
+		staleTime: 10_000,
 	});
 }

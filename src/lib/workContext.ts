@@ -184,19 +184,6 @@ export function contextRowDetail(ctx: WorkContext): string {
 	return ctx.kind === "personal" ? contextTitle(ctx) : contextSubtitle(ctx);
 }
 
-/** Up to two letters for a team or project's avatar: "Wyolet Relay" → "WR". */
-export function contextInitials(ctx: WorkContext): string {
-	const words = ctx.displayName
-		.trim()
-		.split(/[\s_-]+/)
-		.filter(Boolean);
-	const letters =
-		words.length > 1
-			? `${words[0]?.[0] ?? ""}${words[1]?.[0] ?? ""}`
-			: (words[0] ?? "").slice(0, 2);
-	return letters.toUpperCase();
-}
-
 /** "Team Platform": the context a create lands in. */
 export function contextName(ctx: WorkContext): string {
 	switch (ctx.kind) {
@@ -204,8 +191,13 @@ export function contextName(ctx: WorkContext): string {
 			return "Personal";
 		case "organization":
 			return "Organization";
-		default:
-			return `${KIND_LABEL[ctx.kind]} ${ctx.displayName}`;
+		default: {
+			const kind = KIND_LABEL[ctx.kind];
+			// A team named "Team Alpha" reads as itself, not "Team Team Alpha".
+			return ctx.displayName.toLowerCase().startsWith(`${kind.toLowerCase()} `)
+				? ctx.displayName
+				: `${kind} ${ctx.displayName}`;
+		}
 	}
 }
 

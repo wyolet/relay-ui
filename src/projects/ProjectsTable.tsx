@@ -1,10 +1,6 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Boxes, Plus } from "lucide-react";
-import {
-	type ProjectsListParams,
-	useDeleteProject,
-	useProjectsList,
-} from "@/api/hooks/projects";
+import { type ProjectsListParams, useProjectsList } from "@/api/hooks/projects";
 import { useTeams } from "@/api/hooks/teams";
 import { buttonVariants } from "@/components/ui/button";
 import { FilterBar } from "@/filters/FilterBar";
@@ -64,7 +60,9 @@ export function ProjectsTable() {
 	const { search, isStale } = useDeferredSearch(live);
 	const { data } = useProjectsList(toProjectsParams(search));
 	const { data: teamsData } = useTeams();
-	const del = useConfirmedDelete(useDeleteProject(), { noun: "project" });
+	const del = useConfirmedDelete("projects", {
+		noun: "project",
+	});
 	const { setEnabled } = useToggleProjectEnabled();
 
 	const teams = new Map<string, { name: string; label: string }>();
@@ -225,15 +223,7 @@ export function ProjectsTable() {
 					</div>
 				)}
 			</StaleContent>
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

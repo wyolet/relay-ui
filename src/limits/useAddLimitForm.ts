@@ -3,6 +3,10 @@ import { useStore } from "@tanstack/react-store";
 import { useRef, useState } from "react";
 import { z } from "zod";
 import {
+	type OwnPolicyCase,
+	POLICY_SET_ABOVE_LINE,
+} from "@/account-policy/ownPolicy";
+import {
 	AMOUNT_USD_PATTERN,
 	amountInput,
 	DEFAULT_MODE,
@@ -29,10 +33,6 @@ import { useLimitCurrent } from "@/limits/useLimitCurrent";
 import { useLimitWrites } from "@/limits/useLimitWrites";
 import { usePseudoLimitRun } from "@/limits/usePseudoLimitRun";
 import { usePolicyUnpricedGrants } from "@/policies/usePolicyUnpricedModels";
-import {
-	type OwnPolicyCase,
-	POLICY_SET_ABOVE_LINE,
-} from "@/policy-bindings/ownPolicy";
 import { warnedFields, warningMessages } from "@/pseudo/dryRun";
 import { sameAnswers } from "@/pseudo/refusal";
 import { useUnderConfirm } from "@/pseudo/useUnderConfirm";

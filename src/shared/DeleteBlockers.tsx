@@ -1,51 +1,48 @@
-import type { BlockerGroup } from "@/api/types/errors";
 import { AlertBanner } from "@/shared/AlertBanner";
-import { Chip } from "@/shared/Chip";
-import { blockerKindLabel } from "@/shared/deleteOutcome";
+import { joinList } from "@/shared/deleteOutcome";
+import { ReferringRows } from "@/shared/ReferringRows";
+import { kindCount, type ReferringKind } from "@/shared/referringKinds";
 
-/** The rows that refused a delete, grouped by kind and the field naming the target. */
+/**
+ * The rows a delete refuses for, by kind, each once with how it points at the
+ * target. Rows open in a new tab, so the dialog stays.
+ */
 export function DeleteBlockers({
-	groups,
+	kinds,
+	live = false,
 }: {
-	groups: readonly BlockerGroup[];
+	kinds: readonly ReferringKind[];
+	/** The list is read again when the tab regains focus. */
+	live?: boolean;
 }) {
 	return (
 		<AlertBanner
 			severity="error"
 			title="Still in use"
 			body={
-				<ul className="divide-y divide-border">
-					{groups.map((g) => (
-						<li key={`${g.kind}:${g.field}`} className="px-3 py-2">
-							<div className="flex items-baseline justify-between gap-3">
-								<span className="text-[11px] font-medium text-foreground">
-									{blockerKindLabel(g.kind)}{" "}
-									<code className="font-mono text-muted-foreground">
-										{g.field}
-									</code>
+				<div className="px-3 py-2.5">
+					<ReferringRows
+						kinds={kinds}
+						newTab
+						marker={(row) =>
+							row.detachable && (
+								<span className="block text-foot text-ink-3">
+									Can be unlinked
 								</span>
-								<span className="shrink-0 text-[10px] text-muted-foreground">
-									{g.detachable
-										? "Can be unlinked"
-										: "Reassign or delete first"}
-								</span>
-							</div>
-							<div className="mt-1.5 flex flex-wrap items-center gap-1">
-								{(g.items ?? []).map((item) => (
-									<Chip key={item.id} label={item.name} mono shape="box" />
-								))}
-								{g.hidden > 0 && (
-									<span className="text-[11px] text-muted-foreground">
-										+{g.hidden} hidden
-									</span>
-								)}
-							</div>
-						</li>
-					))}
-				</ul>
+							)
+						}
+					/>
+				</div>
 			}
 		>
-			Remove these references, then delete again.
+			{joinList(kinds.map(kindCount))} still{" "}
+			{kinds.reduce((n, k) => n + k.rows.length + k.hidden, 0) === 1
+				? "points"
+				: "point"}{" "}
+			at it. Delete or move them first,{" "}
+			{live
+				? "and the list updates when you come back to this tab."
+				: "then delete again."}
 		</AlertBanner>
 	);
 }

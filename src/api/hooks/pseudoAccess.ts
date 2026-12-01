@@ -56,12 +56,7 @@ export function useCreatePseudoAccess() {
 	return useMutation({
 		mutationFn: (body: PseudoAccess) => postPseudoAccess(body, false),
 		onSuccess: () => {
-			for (const key of [
-				["accounts"],
-				["pools"],
-				["policies"],
-				["policy-bindings"],
-			]) {
+			for (const key of [["accounts"], ["pools"], ["policies"]]) {
 				void queryClient.invalidateQueries({ queryKey: key });
 			}
 		},

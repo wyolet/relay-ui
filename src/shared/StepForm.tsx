@@ -37,6 +37,7 @@ export function StepForm({
 	runTitle,
 	result,
 	onCancel,
+	lead,
 	children,
 }: {
 	/** The form's steps, then the one the result shows under. */
@@ -51,15 +52,20 @@ export function StepForm({
 	/** Shown once the run is done; until it is set the run stays on screen. */
 	result: ReactNode;
 	onCancel: () => void;
+	/** A step taken before the form opened, shown done; Back from the first step returns to it. */
+	lead?: StepperStep & { onBack: () => void };
 	/** The open step's fields. */
 	children: ReactNode;
 }) {
 	const { stepIndex, lastStep, writes } = form;
+	const shown = lead ? [lead, ...steps] : steps;
+	const offset = lead ? 1 : 0;
+	const back = stepIndex > 0 ? form.back : lead?.onBack;
 
 	if (writes.phase !== "idle") {
 		return (
 			<div className="flex flex-col gap-8">
-				<Stepper steps={steps} current={steps.length - 1} />
+				<Stepper steps={shown} current={shown.length - 1} />
 				{writes.phase === "done" && result ? (
 					result
 				) : (
@@ -90,7 +96,7 @@ export function StepForm({
 			}}
 			className="flex flex-col gap-8"
 		>
-			<Stepper steps={steps} current={stepIndex} />
+			<Stepper steps={shown} current={stepIndex + offset} />
 
 			{children}
 
@@ -98,8 +104,8 @@ export function StepForm({
 				<Button type="button" variant="outline" size="lg" onClick={onCancel}>
 					Cancel
 				</Button>
-				{stepIndex > 0 && (
-					<Button type="button" variant="outline" size="lg" onClick={form.back}>
+				{back && (
+					<Button type="button" variant="outline" size="lg" onClick={back}>
 						Back
 					</Button>
 				)}

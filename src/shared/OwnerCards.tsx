@@ -33,7 +33,8 @@ export interface OwnerCardKind<K extends OwnerPickKind> {
 	unavailable?: string;
 }
 
-function ScopeSelect({
+/** A picker of one team, project or other row, with its error under it. */
+export function ScopeSelect({
 	label,
 	placeholder,
 	options,

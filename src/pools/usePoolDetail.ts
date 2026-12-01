@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { accountListQueryOptions } from "@/api/hooks/accounts";
 import { useHosts } from "@/api/hooks/hosts";
-import { useDeletePool, usePool, usePoolKeys } from "@/api/hooks/pools";
+import { usePool, usePoolKeys } from "@/api/hooks/pools";
 import { displayLabel } from "@/lib/displayLabel";
 import { chosenAccounts } from "@/pools/poolMembers";
 import { useConfirmedDelete } from "@/shared/useConfirmedDelete";
@@ -17,7 +17,10 @@ export function usePoolDetail({
 	const { data: keysData } = usePoolKeys(name);
 	const { data: hostsData } = useHosts();
 	const { data: accountsData } = useQuery(accountListQueryOptions);
-	const del = useConfirmedDelete(useDeletePool(), { noun: "pool", onDeleted });
+	const del = useConfirmedDelete("pools", {
+		noun: "pool",
+		onDeleted,
+	});
 
 	const host = (hostsData.items ?? []).find(
 		(h) => h.metadata.id === pool.spec.hostId,

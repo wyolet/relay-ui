@@ -19,7 +19,7 @@ import {
 	useAccountRows,
 	useMyAccountRows,
 } from "@/accounts/useAccountRows";
-import { type Account, useDeleteAccount } from "@/api/hooks/accounts";
+import type { Account } from "@/api/hooks/accounts";
 import { FilterBar, type QuickFilter } from "@/filters/FilterBar";
 import {
 	toolbarActionClassName,
@@ -95,7 +95,9 @@ function AllAccountsList({
 	ownerMatches: (account: Account) => boolean;
 }) {
 	const { rows, total } = useAccountRows({ ...filters, ownerMatches });
-	const del = useConfirmedDelete(useDeleteAccount(), { noun: "account" });
+	const del = useConfirmedDelete("accounts", {
+		noun: "account",
+	});
 
 	return (
 		<>
@@ -124,15 +126,7 @@ function AllAccountsList({
 				</LineTable>
 			)}
 
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</>
 	);
 }

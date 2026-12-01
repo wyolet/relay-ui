@@ -120,8 +120,7 @@ describe("pseudoAgentBody", () => {
 			policyName: "indexer-policy",
 		});
 		expect(
-			createdAgent(answer(["service-account", "policy-binding", "key"]))
-				.policyName,
+			createdAgent(answer(["service-account", "account", "key"])).policyName,
 		).toBeUndefined();
 	});
 

@@ -49,13 +49,6 @@ function policy(id: string, displayName: string, owner: object) {
 	};
 }
 
-function binding(policyId: string, accountIds: string[]) {
-	return {
-		metadata: { id: `b-${policyId}`, name: `b-${policyId}`, owner: { kind: "team", id: TEAM } },
-		spec: { policyId, accountIds, enabled: true },
-	};
-}
-
 /** Opens every page in the team workspace, as the switcher would leave it. */
 async function inTeamWorkspace(page: Page) {
 	await page.addInitScript((team) => {
@@ -72,9 +65,14 @@ function baseGraph(): MockGraph {
 		policies: [],
 		contexts,
 		accounts: [teamAccount, projectAccount],
-		policyBindings: [],
 	};
 }
+
+const policyRow = (page: Page, name: string | RegExp) =>
+	page
+		.getByRole("link", { name })
+		.first()
+		.locator("xpath=ancestor::div[contains(@class,'grid')][1]");
 
 test.describe("Policy applies to", () => {
 	test("the policies table flags a policy that applies to no one", async ({ page }) => {
@@ -83,14 +81,14 @@ test.describe("Policy applies to", () => {
 			policy("policy-1", "Bound", { kind: "team", id: TEAM }),
 			policy("policy-2", "Unbound", { kind: "team", id: TEAM }),
 		];
-		graph.policyBindings = [binding("policy-1", ["acct-team"])];
+		graph.accounts = [{ ...teamAccount, spec: { ...teamAccount.spec, policyId: "policy-1" } }, projectAccount];
 		await inTeamWorkspace(page);
 		await mockApi(page, graph);
 
 		await page.goto("/policies");
-		const bound = page.getByRole("row", { name: /Bound/ }).first();
+		const bound = policyRow(page, "Bound");
 		await expect(bound).toContainText("1 account");
-		await expect(page.getByRole("row", { name: /Unbound/ })).toContainText("No one");
+		await expect(policyRow(page, "Unbound")).toContainText("No one");
 	});
 });
 
@@ -107,7 +105,9 @@ test.describe("Owner filter", () => {
 		await mockApi(page, graph);
 
 		await page.goto("/policies");
-		const rows = page.locator("tbody tr");
+		const rows = page.getByRole("link", {
+			name: /^(Team policy|Project policy|My policy|Tier preset)$/,
+		});
 		await expect(rows).toHaveCount(1);
 		await expect(rows.first()).toContainText("Team policy");
 

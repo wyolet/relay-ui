@@ -7,16 +7,17 @@ import { SetAccess } from "@/access/SetAccess";
 import { catalogGraphQueryOptions } from "@/api/hooks/catalog";
 import { hostsListQueryOptions } from "@/api/hooks/hosts";
 import { policiesListQueryOptions } from "@/api/hooks/policies";
-import { policyBindingsAllQueryOptions } from "@/api/hooks/policyBindings";
 import { poolListQueryOptions } from "@/api/hooks/pools";
 import { feature, pseudoKind } from "@/api/runtimeConfig";
 import { SHORTCUT_FLAGS } from "@/lib/shortcutFlags";
 import { PageLoader } from "@/shared/Spinner";
+import { useTargetPicking } from "@/shortcuts/useTargetPicking";
 
 // `kind` would clash with the audit page's array-valued search key.
 const searchSchema = z.object({
 	targetKind: z.enum(ACCESS_TARGET_KINDS).optional().catch(undefined),
 	id: z.string().optional().catch(undefined),
+	pick: z.boolean().optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/_authenticated/access/set")({
@@ -29,7 +30,6 @@ export const Route = createFileRoute("/_authenticated/access/set")({
 		// On the one-request path relay's dry run reads the target's policy instead.
 		if (!pseudoKind(ACCESS_KIND)) {
 			void queryClient.prefetchQuery(policiesListQueryOptions);
-			void queryClient.prefetchQuery(policyBindingsAllQueryOptions);
 			void queryClient.prefetchQuery(poolListQueryOptions);
 		}
 		void queryClient.prefetchQuery(hostsListQueryOptions);
@@ -41,10 +41,11 @@ export const Route = createFileRoute("/_authenticated/access/set")({
 });
 
 function SetAccessPage() {
-	const { targetKind, id } = Route.useSearch();
+	const search = Route.useSearch();
+	const picking = useTargetPicking("/access/set", search);
 	return (
 		<Suspense fallback={<PageLoader />}>
-			<SetAccess kind={targetKind} id={id} />
+			<SetAccess kind={search.targetKind} id={search.id} picking={picking} />
 		</Suspense>
 	);
 }

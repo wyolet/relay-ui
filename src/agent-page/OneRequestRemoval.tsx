@@ -11,6 +11,7 @@ import {
 import { DeleteBlockers } from "@/shared/DeleteBlockers";
 import { DryRunReview } from "@/shared/DryRunReview";
 import { PlannedRows } from "@/shared/PlannedRows";
+import { blockerKinds } from "@/shared/referringKinds";
 import { SectionTitle } from "@/shared/SectionTitle";
 import { Spinner } from "@/shared/Spinner";
 import type { ShortcutTarget } from "@/shortcuts/registry";
@@ -51,7 +52,7 @@ export function OneRequestRemoval({
 			) : (
 				<>
 					{removal.blockers.length > 0 && (
-						<DeleteBlockers groups={removal.blockers} />
+						<DeleteBlockers kinds={blockerKinds(removal.blockers)} />
 					)}
 					{removal.listed ? (
 						<RemovalLists removal={removal} target={target} />

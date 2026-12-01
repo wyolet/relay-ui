@@ -13,7 +13,6 @@ import {
 	policyHostsQueryOptions,
 	policyModelsQueryOptions,
 	policyRateLimitsQueryOptions,
-	useDeletePolicy,
 	usePolicy,
 	useUpdatePolicy,
 } from "@/api/hooks/policies";
@@ -69,7 +68,7 @@ function PolicyDetailInner() {
 	const { tab } = Route.useSearch();
 	const navigate = useNavigate({ from: "/policies/$name" });
 	const { data: policy } = usePolicy(name);
-	const del = useConfirmedDelete(useDeletePolicy(), {
+	const del = useConfirmedDelete("policies", {
 		noun: "policy",
 		onDeleted: () =>
 			void navigate({ to: "/policies", search: { tab: "policies" } }),
@@ -109,15 +108,7 @@ function PolicyDetailInner() {
 				deleting={del.isPending}
 				toggling={updatePolicy.isPending}
 			/>
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</>
 	);
 }

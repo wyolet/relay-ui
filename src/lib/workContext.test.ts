@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { components } from "@/api/types.gen";
 import {
-	contextInitials,
 	contextLabel,
 	contextName,
 	contextOwner,
@@ -188,6 +187,15 @@ describe("placement", () => {
 		expect(contextName(project)).toBe("Project Search");
 	});
 
+	test("doesn't repeat the kind a name already starts with", () => {
+		expect(contextName({ ...team, displayName: "Team Alpha" })).toBe(
+			"Team Alpha",
+		);
+		expect(contextName({ ...team, displayName: "Teamwork" })).toBe(
+			"Team Teamwork",
+		);
+	});
+
 	test("names a row's owner from the caller's contexts", () => {
 		expect(ownerName({ kind: "team", id: "t1" }, contexts, "u1")).toBe(
 			"Team Platform",
@@ -228,14 +236,6 @@ describe("switcher trigger", () => {
 	test("a row names whose your personal space is", () => {
 		expect(contextRowDetail(personal)).toBe("ana");
 		expect(contextRowDetail(team)).toBe("Team admin");
-	});
-
-	test("initials take two words' first letters, else the name's first two", () => {
-		expect(contextInitials({ ...team, displayName: "Wyolet Relay" })).toBe(
-			"WR",
-		);
-		expect(contextInitials(team)).toBe("PL");
-		expect(contextInitials({ ...team, displayName: "ml-ops" })).toBe("MO");
 	});
 });
 

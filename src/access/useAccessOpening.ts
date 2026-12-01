@@ -6,11 +6,8 @@ import {
 	currentAccessPrefill,
 } from "@/access/accessOptions";
 import type { AccessTarget } from "@/access/accessTarget";
-import {
-	ACCESS_KIND,
-	bindingOffLine,
-	prefillRefusal,
-} from "@/access/pseudoAccessBody";
+import { ACCESS_KIND, prefillRefusal } from "@/access/pseudoAccessBody";
+import { type OwnPolicyCase, ownPolicyCase } from "@/account-policy/ownPolicy";
 import {
 	type AgentAccount,
 	type AgentPool,
@@ -19,10 +16,9 @@ import {
 	keylessPools,
 } from "@/agents/agentAccounts";
 import { useAuth } from "@/api/auth";
-import { useAccountsList } from "@/api/hooks/accounts";
+import { accountListQueryOptions, useAccountsList } from "@/api/hooks/accounts";
 import { useHosts } from "@/api/hooks/hosts";
 import { policiesListQueryOptions } from "@/api/hooks/policies";
-import { policyBindingsAllQueryOptions } from "@/api/hooks/policyBindings";
 import {
 	type Pool,
 	poolListQueryOptions,
@@ -37,7 +33,6 @@ import { pseudoKind } from "@/api/runtimeConfig";
 import { displayLabel } from "@/lib/displayLabel";
 import { scopeUsableBy } from "@/lib/ownerPick";
 import { serviceAccountScopeOwner } from "@/lib/serviceAccountScope";
-import { type OwnPolicyCase, ownPolicyCase } from "@/policy-bindings/ownPolicy";
 import { pseudoTarget } from "@/pseudo/target";
 
 /** What the form may offer the target. */
@@ -57,9 +52,8 @@ export type OpenedAccess =
 	| {
 			path: "oneRequest";
 			accessCase: AccessCase;
+			/** The target's policy by its display name. */
 			policyName?: string;
-			/** Beside the policy line when the binding holding the target is off. */
-			bindingOffLine?: string;
 			prefill: CurrentAccessPrefill;
 	  };
 
@@ -118,7 +112,7 @@ export type KnownCase =
 
 /**
  * The target's case: relay's dry run answers it with the current access on
- * the one-request path; the chain reads the bindings, policies and pools
+ * the one-request path; the chain reads the accounts, policies and pools
  * itself. Read before the offers, so a policy set above the caller shows
  * even when the caller may not read what the form would offer.
  */
@@ -126,7 +120,7 @@ export function useAccessCase(target: AccessTarget): AccessCaseState {
 	const oneRequest = pseudoKind(ACCESS_KIND);
 	const chain = { enabled: !oneRequest, throwOnError: true };
 	const policies = useQuery({ ...policiesListQueryOptions, ...chain });
-	const bindings = useQuery({ ...policyBindingsAllQueryOptions, ...chain });
+	const accounts = useQuery({ ...accountListQueryOptions, ...chain });
 	const pools = useQuery({ ...poolListQueryOptions, ...chain });
 	const current = usePseudoAccessCurrent(pseudoTarget(target), {
 		enabled: oneRequest,
@@ -143,12 +137,12 @@ export function useAccessCase(target: AccessTarget): AccessCaseState {
 			? { status: "known", known: { path: "oneRequest", answer: current.data } }
 			: { status: "loading" };
 	}
-	if (!policies.data || !bindings.data || !pools.data) {
+	if (!policies.data || !accounts.data || !pools.data) {
 		return { status: "loading" };
 	}
 	const policyCase = ownPolicyCase(
 		target.accountId,
-		bindings.data.items ?? [],
+		accounts.data.items ?? [],
 		policies.data.items ?? [],
 		serviceAccountScopeOwner(target.scope),
 	);
@@ -176,8 +170,9 @@ export function useAccessOpening(
 			opened: {
 				path: "oneRequest",
 				accessCase: answer.case,
-				policyName: answer.current?.policy.name,
-				bindingOffLine: bindingOffLine(answer.current),
+				policyName: answer.current
+					? displayLabel(answer.current.policy)
+					: undefined,
 				prefill: currentAccessPrefill(
 					answer.current,
 					offers.accounts,

@@ -7,7 +7,6 @@ import {
 } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
 import { keepAcrossScopes, usableList } from "@/api/hooks/usableList";
-import type { DetachedLinks } from "@/api/types/errors";
 import type {
 	RateLimit,
 	RateLimitCreate,
@@ -160,20 +159,17 @@ export function useUpdateRateLimit() {
 	});
 }
 
-/** Resolves to the links the delete took from rows that stay (empty on 204). */
-export function useDeleteRateLimit() {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: async (id: string): Promise<DetachedLinks[]> => {
-			const data = unwrap(
-				await apiClient.DELETE("/rate-limits/by-id/{id}", {
+/** The rows pointing at a rate limit, each with whether a delete refuses for it. */
+export function rateLimitReferencesQueryOptions(id: string) {
+	return queryOptions({
+		queryKey: ["rate-limits", "references", id] as const,
+		queryFn: async () =>
+			unwrap(
+				await apiClient.GET("/rate-limits/by-id/{id}/references", {
 					params: { path: { id } },
 				}),
-			);
-			return data?.detached ?? [];
-		},
-		onSuccess: () => {
-			invalidateRateLimitDependents(queryClient);
-		},
+			),
+		enabled: id.length > 0,
+		staleTime: 10_000,
 	});
 }

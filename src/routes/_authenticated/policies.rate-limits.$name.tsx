@@ -1,5 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ChevronLeft } from "lucide-react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { bindingsListQueryOptions } from "@/api/hooks/bindings";
 import { hostKeysListQueryOptions } from "@/api/hooks/hostkeys";
@@ -11,7 +10,6 @@ import { providersListQueryOptions } from "@/api/hooks/providers";
 import {
 	rateLimitDetailQueryOptions,
 	rateLimitsListQueryOptions,
-	useDeleteRateLimit,
 	useRateLimit,
 	useUpdateRateLimit,
 } from "@/api/hooks/ratelimits";
@@ -47,7 +45,7 @@ function RateLimitDetailInner() {
 	const { name } = Route.useParams();
 	const navigate = useNavigate({ from: "/policies/rate-limits/$name" });
 	const { data: rateLimit } = useRateLimit(name);
-	const del = useConfirmedDelete(useDeleteRateLimit(), {
+	const del = useConfirmedDelete("rate-limits", {
 		noun: "rate limit",
 		onDeleted: () =>
 			void navigate({ to: "/policies", search: { tab: "ratelimits" } }),
@@ -69,15 +67,7 @@ function RateLimitDetailInner() {
 	}
 
 	return (
-		<div className="flex flex-col gap-4">
-			<Link
-				to="/policies"
-				search={{ tab: "ratelimits" }}
-				className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-			>
-				<ChevronLeft className="w-3.5 h-3.5" />
-				Rate limits
-			</Link>
+		<div>
 			<RateLimitDetailView
 				rateLimit={rateLimit}
 				onDelete={() =>
@@ -91,15 +81,7 @@ function RateLimitDetailInner() {
 				deleting={del.isPending}
 				toggling={updateRL.isPending}
 			/>
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</div>
 	);
 }

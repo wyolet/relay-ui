@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useStore } from "@tanstack/react-store";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
+import { defaultLane, laneAccounts } from "@/account-policy/accountLookup";
 import { accountLabel } from "@/accounts/accountView";
 import { useAuth } from "@/api/auth";
 import { accountListQueryOptions } from "@/api/hooks/accounts";
@@ -14,7 +15,6 @@ import { displayLabel } from "@/lib/displayLabel";
 import { shownError, zodFieldValidator } from "@/lib/formErrors";
 import { keyLaneError, servingLanes } from "@/lib/personalAccount";
 import { randomSuffix, slugify } from "@/lib/slug";
-import { defaultLane, laneAccounts } from "@/policy-bindings/accountLookup";
 import { toast } from "@/shared/Toast";
 
 export type PrincipalKind = KeyPrincipal["kind"];

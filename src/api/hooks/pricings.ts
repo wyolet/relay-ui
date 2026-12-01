@@ -5,7 +5,6 @@ import {
 	useSuspenseQuery,
 } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
-import type { DetachedLinks } from "@/api/types/errors";
 import type {
 	Pricing,
 	PricingCreate,
@@ -127,20 +126,17 @@ export function useUpdatePricing() {
 	});
 }
 
-/** Resolves to the links the delete took from rows that stay (empty on 204). */
-export function useDeletePricing() {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: async (id: string): Promise<DetachedLinks[]> => {
-			const data = unwrap(
-				await apiClient.DELETE("/pricings/by-id/{id}", {
+/** The rows pointing at a rate sheet, each with whether a delete refuses for it. */
+export function pricingReferencesQueryOptions(id: string) {
+	return queryOptions({
+		queryKey: ["pricings", "references", id] as const,
+		queryFn: async () =>
+			unwrap(
+				await apiClient.GET("/pricings/by-id/{id}/references", {
 					params: { path: { id } },
 				}),
-			);
-			return data?.detached ?? [];
-		},
-		onSuccess: () => {
-			invalidatePricingDependents(queryClient);
-		},
+			),
+		enabled: id.length > 0,
+		staleTime: 10_000,
 	});
 }

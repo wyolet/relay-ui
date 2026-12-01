@@ -5,6 +5,11 @@ import {
 	type AccessTargetRow,
 	accessTarget,
 } from "@/access/accessTarget";
+import {
+	type AccountOwnerRef,
+	ownAccount,
+	ownAccountParams,
+} from "@/account-policy/accountLookup";
 import { accountListQuery } from "@/api/hooks/accounts";
 import { projectDetailQueryOptions } from "@/api/hooks/projects";
 import { serviceAccountDetailQueryOptions } from "@/api/hooks/serviceAccounts";
@@ -12,11 +17,6 @@ import { teamDetailQueryOptions } from "@/api/hooks/teams";
 import { ApiError } from "@/api/types/errors";
 import { displayLabel } from "@/lib/displayLabel";
 import { serviceAccountScope } from "@/lib/serviceAccountScope";
-import {
-	type AccountOwnerRef,
-	ownAccount,
-	ownAccountParams,
-} from "@/policy-bindings/accountLookup";
 
 export type AccessTargetState =
 	| { status: "loading" }

@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { KeyRound } from "lucide-react";
 import { UpstreamKeyList } from "@/accounts/UpstreamKeyList";
-import type { KeyHealthTone } from "@/host-keys/keyHealth";
+import { buttonVariants } from "@/components/ui/button";
+import { KEY_HEALTH_TONE_CLASS } from "@/host-keys/keyHealth";
 import { SecretRotateDialog } from "@/host-keys/SecretRotateDialog";
 import {
 	type AccountKeyRow,
@@ -13,13 +14,6 @@ import { DeleteConfirm } from "@/shared/DeleteConfirm";
 import { DetailCard } from "@/shared/DetailCard";
 import { LastUsed } from "@/shared/LastUsed";
 import { type MenuAction, RowMenu } from "@/shared/RowMenu";
-
-const HEALTH_TONE_CLASS: Record<KeyHealthTone, string> = {
-	ok: "text-success",
-	warn: "text-warning",
-	alert: "text-destructive",
-	muted: "text-muted-foreground",
-};
 
 /** A provider account's keys; a shared account shows its real account's, read-only. */
 export function AccountKeysCard({ accountName }: { accountName: string }) {
@@ -33,7 +27,7 @@ export function AccountKeysCard({ accountName }: { accountName: string }) {
 function SharedAccountKeysCard({ accountName }: { accountName: string }) {
 	const { rows } = useSharedAccountKeyList(accountName);
 	return (
-		<DetailCard title={`Keys · ${rows.length}`} icon={KeyRound}>
+		<DetailCard title="Keys" count={rows.length} icon={KeyRound}>
 			<UpstreamKeyList
 				keys={rows}
 				empty="The account this one was shared from has no keys yet."
@@ -83,13 +77,14 @@ function OwnAccountKeysCard({ accountName }: { accountName: string }) {
 
 	return (
 		<DetailCard
-			title={`Keys · ${rows.length}`}
+			title="Keys"
+			count={rows.length}
 			icon={KeyRound}
 			action={
 				<Link
 					to="/host-keys/new"
 					search={{ accountId }}
-					className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+					className={buttonVariants({ variant: "outline", size: "sm" })}
 				>
 					Add key
 				</Link>
@@ -105,7 +100,7 @@ function OwnAccountKeysCard({ accountName }: { accountName: string }) {
 							className="w-16 text-right text-[11px]"
 						/>
 						<span
-							className={`w-20 text-right text-[11px] ${HEALTH_TONE_CLASS[row.health.tone]}`}
+							className={`w-20 text-right text-[11px] ${KEY_HEALTH_TONE_CLASS[row.health.tone]}`}
 							title={row.health.detail}
 						>
 							{row.health.label}
@@ -117,15 +112,7 @@ function OwnAccountKeysCard({ accountName }: { accountName: string }) {
 
 			{rotating && <SecretRotateDialog hk={rotating} onClose={closeRotate} />}
 
-			{del.target && (
-				<DeleteConfirm
-					resourceName={del.target.name}
-					onConfirm={() => void del.confirm()}
-					onCancel={del.cancel}
-					isPending={del.isPending}
-					error={del.error}
-				/>
-			)}
+			<DeleteConfirm del={del} />
 		</DetailCard>
 	);
 }

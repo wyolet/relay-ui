@@ -1,5 +1,6 @@
 import { Boxes, Gauge, Tag } from "lucide-react";
 import { useId } from "react";
+import { PolicyLine } from "@/account-policy/PolicyLine";
 import { BudgetCapFields } from "@/budgets/BudgetCapFields";
 import { Input } from "@/components/ui/input";
 import type { LimitKind } from "@/limits/limitWrites";
@@ -44,7 +45,7 @@ export function LimitStep({ limit }: { limit: AddLimitForm }) {
 	);
 	return (
 		<div className="flex flex-col gap-6">
-			<p className="text-xs text-muted-foreground">{limit.caseLine}</p>
+			<PolicyLine line={limit.caseLine} />
 			<div className="divide-y divide-border">
 				<FormSection
 					icon={Gauge}
@@ -111,7 +112,7 @@ export function LimitStep({ limit }: { limit: AddLimitForm }) {
 				>
 					<Input
 						type="text"
-						className="w-full max-w-md"
+						className="w-full"
 						value={values.displayName}
 						onChange={(e) =>
 							form.setFieldValue("displayName", e.currentTarget.value)
