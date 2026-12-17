@@ -26,7 +26,7 @@ export function BrandMark({ className }: { className?: string }) {
 		<svg
 			viewBox={VIEWBOX}
 			className={cn(
-				"[--mk-from:#9b7cf6] [--mk-to:#7c3aed] dark:[--mk-from:#e9e2ff] dark:[--mk-to:#bfa9fb]",
+				"[--mk-from:#c1628a] [--mk-to:#513b8d] dark:[--mk-from:#f1c5d8] dark:[--mk-to:#baa8eb]",
 				className,
 			)}
 			role="img"
